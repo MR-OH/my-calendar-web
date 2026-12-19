@@ -272,8 +272,9 @@ li .grow{flex:1;min-width:0}
       <div class="workgrid">
         <div class="card wide"><h3>✦ AI 비서</h3>
           <div class="row"><input id="geminiKey" type="password" placeholder="Gemini API 키 (이 브라우저에만 저장)">
-          <input id="geminiModel" style="flex:0 0 220px" placeholder="모델 (예: gemini-2.5-flash)"></div>
-          <p class="muted">키는 localStorage에만 저장되고 동기화 파일에 들어가지 않습니다. 기록 추가 같은 동작은 실행 전에 확인을 받습니다.</p>
+          <select id="geminiModel" style="flex:0 0 260px" title="AI 모델 선택"></select>
+          <button class="btn ghost sm" id="geminiModelRefresh" type="button">모델 새로고침</button></div>
+          <p class="muted"><span id="geminiModelStatus"></span> 키는 localStorage에만 저장되고 동기화 파일에 들어가지 않습니다. 기록 추가 같은 동작은 실행 전에 확인을 받습니다.</p>
           <div id="aiChat" class="aichat"></div>
           <div class="row" style="margin-top:12px"><input id="aiInput" placeholder="예: 단백질 30g 추가해줘 / 내일 투두로 장보기 넣어줘 / 벤치 60kg 10개 3세트 기록해줘">
           <button class="btn" id="aiSend">보내기</button></div>
@@ -1304,11 +1305,76 @@ document.querySelectorAll("#statPeriod button").forEach(b=>b.onclick=()=>{
 
 
 /* ---------- AI (Gemini, 키는 브라우저에만) ---------- */
-const LS_GEM="mc_gemini_key",LS_MODEL="mc_gemini_model";
+const LS_GEM="mc_gemini_key",LS_MODEL="mc_gemini_model",LS_MODELS="mc_gemini_models";
+const GEMINI_FALLBACK_MODELS=["gemini-3.5-flash-lite","gemini-2.5-flash-lite","gemini-2.5-flash","gemini-2.5-pro","gemini-3-flash-preview","gemini-3-pro-preview"];
 $("geminiKey").value=localStorage.getItem(LS_GEM)||"";
-$("geminiModel").value=localStorage.getItem(LS_MODEL)||"gemini-2.5-flash";
-$("geminiKey").onchange=()=>localStorage.setItem(LS_GEM,$("geminiKey").value.trim());
-$("geminiModel").onchange=()=>localStorage.setItem(LS_MODEL,$("geminiModel").value.trim());
+function selectedGeminiModel(){
+  return ($("geminiModel").value||localStorage.getItem(LS_MODEL)||GEMINI_FALLBACK_MODELS[0]).trim();
+}
+function populateGeminiModels(models,sourceLabel){
+  const sel=$("geminiModel");
+  const current=localStorage.getItem(LS_MODEL)||sel.value||GEMINI_FALLBACK_MODELS[0];
+  const list=[...new Set((models||[]).filter(Boolean))];
+  if(current&&!list.includes(current))list.unshift(current);
+  sel.innerHTML="";
+  for(const name of list){
+    const opt=document.createElement("option");
+    opt.value=name;opt.textContent=name;
+    sel.appendChild(opt);
+  }
+  sel.value=list.includes(current)?current:(list[0]||GEMINI_FALLBACK_MODELS[0]);
+  localStorage.setItem(LS_MODEL,sel.value);
+  if(sourceLabel)$("geminiModelStatus").textContent=sourceLabel+" ";
+}
+function cachedGeminiModels(){
+  try{
+    const c=JSON.parse(localStorage.getItem(LS_MODELS)||"null");
+    if(c&&Array.isArray(c.models)&&c.models.length)return c;
+  }catch(e){}
+  return null;
+}
+async function refreshGeminiModels(manual){
+  const key=$("geminiKey").value.trim()||localStorage.getItem(LS_GEM)||"";
+  if(!key){
+    populateGeminiModels(GEMINI_FALLBACK_MODELS,"API 키를 입력하면 사용 가능한 모델 목록을 불러옵니다.");
+    return;
+  }
+  localStorage.setItem(LS_GEM,key);
+  const btn=$("geminiModelRefresh");
+  if(btn)btn.disabled=true;
+  $("geminiModelStatus").textContent="모델 목록 불러오는 중… ";
+  try{
+    const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models?key="+encodeURIComponent(key)+"&pageSize=200");
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error((j.error&&j.error.message)||("HTTP "+r.status));
+    const models=(j.models||[])
+      .filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent"))
+      .map(m=>String(m.name||"").replace(/^models\//,""))
+      .filter(name=>name&&!/embedding|aqa|imagen|veo|tts|audio|live/i.test(name));
+    if(!models.length)throw new Error("generateContent 모델이 없습니다");
+    localStorage.setItem(LS_MODELS,JSON.stringify({models,at:Date.now()}));
+    populateGeminiModels(models,"모델 "+models.length+"개 불러옴.");
+  }catch(e){
+    const c=cachedGeminiModels();
+    if(c)populateGeminiModels(c.models,"목록 새로고침 실패, 저장된 목록 사용 중.");
+    else populateGeminiModels(GEMINI_FALLBACK_MODELS,"목록 새로고침 실패, 기본 목록 사용 중.");
+    if(manual)console.warn("Gemini model list failed",e);
+  }finally{
+    if(btn)btn.disabled=false;
+  }
+}
+(function initGeminiModels(){
+  const c=cachedGeminiModels();
+  if(c)populateGeminiModels(c.models,"저장된 모델 목록 사용 중.");
+  else populateGeminiModels(GEMINI_FALLBACK_MODELS,"");
+  if($("geminiKey").value.trim())refreshGeminiModels(false);
+})();
+$("geminiKey").onchange=()=>{
+  localStorage.setItem(LS_GEM,$("geminiKey").value.trim());
+  refreshGeminiModels(false);
+};
+$("geminiModel").onchange=()=>localStorage.setItem(LS_MODEL,selectedGeminiModel());
+$("geminiModelRefresh").onclick=()=>refreshGeminiModels(true);
 function aiBubble(text,who){
   const div=document.createElement("div");div.className="bubble "+who;div.textContent=text;
   $("aiChat").appendChild(div);$("aiChat").scrollTop=$("aiChat").scrollHeight;return div;
@@ -1317,7 +1383,7 @@ async function gemini(parts,jsonMode){
   const key=$("geminiKey").value.trim()||localStorage.getItem(LS_GEM);
   if(!key)throw new Error("Gemini API 키를 먼저 입력하세요 (AI 탭 상단).");
   localStorage.setItem(LS_GEM,key);
-  const model=($("geminiModel").value.trim()||"gemini-2.5-flash");
+  const model=selectedGeminiModel();
   localStorage.setItem(LS_MODEL,model);
   const body={contents:[{parts}],generationConfig:{maxOutputTokens:2048,
     ...(jsonMode?{responseMimeType:"application/json"}:{})}};
