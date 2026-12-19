@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>my-캘린더 웹</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://apis.google.com/js/api.js" async defer></script>
+<style>
+:root{--navy:#12263f;--navy2:#1b3a5f;--coral:#ff6b57;--bg:#eef1f5;--card:#fff;--text:#17222e;--muted:#6b7a8d;--border:#e2e8f0;--radius:16px}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",-apple-system,"Malgun Gothic",sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+#app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+/* 사이드바 */
+aside{background:var(--navy);color:#fff;padding:22px 16px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+aside h1{font-size:19px;margin:0 6px 4px}
+aside .date{color:#9fb8d4;font-size:12px;margin:0 6px 18px}
+aside nav{display:flex;flex-direction:column;gap:4px}
+aside nav button{background:transparent;color:#cfe0f2;border:0;border-radius:10px;padding:10px 12px;cursor:pointer;font-size:14px;text-align:left;display:flex;justify-content:space-between;align-items:center}
+aside nav button:hover{background:#1d3a5c;color:#fff}
+aside nav button.on{background:var(--coral);color:#fff;font-weight:700}
+aside nav kbd{font-size:11px;opacity:.55;font-family:inherit}
+aside .sp{flex:1}
+#status{font-size:12px;color:#9fb8d4;padding:0 6px;min-height:16px}
+aside .foot button{width:100%}
+/* 본문 */
+main{padding:22px 26px 50px;min-width:0}
+.topbar{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.topbar h2{margin:0;font-size:22px;color:var(--navy)}
+.topbar .sp{flex:1}
+#search{width:300px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:0 2px 10px rgba(18,38,63,.05)}
+.card h3{margin:0 0 12px;font-size:15px;color:var(--navy)}
+.btn{background:var(--coral);color:#fff;border:0;border-radius:999px;padding:8px 18px;cursor:pointer;font-weight:700;font-size:13px}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--border)}
+.btn.ghost:hover{background:#f4f7fb}
+input,textarea,select{border:1px solid var(--border);border-radius:10px;padding:8px 11px;font-size:13px;font-family:inherit;width:100%;background:#fff}
+input:focus,textarea:focus,select:focus{outline:2px solid #ffc9c0;border-color:var(--coral)}
+label{font-size:12px;color:var(--muted);display:block;margin:10px 0 4px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row .btn{flex:0 0 auto}
+ul{list-style:none;margin:0;padding:0}li{padding:7px 4px;border-bottom:1px solid #f0f3f7;display:flex;gap:10px;align-items:center;border-radius:8px}
+li:last-child{border-bottom:0}li:hover{background:#f7fafd}
+.muted{color:var(--muted);font-size:12px}.done{text-decoration:line-through;color:var(--muted)}
+.pill{display:inline-block;background:#ffe9e5;color:#c93a26;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.pill.navy{background:#e3ecf7;color:var(--navy2)}
+.big{font-size:32px;font-weight:800;color:var(--navy);line-height:1.1}.unit{font-size:12px;color:var(--muted)}
+.kpi{display:flex;gap:22px;flex-wrap:wrap}
+.hidden{display:none!important}
+/* 대시보드: 달력 크게 + 오른쪽 열 */
+.dash{display:grid;grid-template-columns:minmax(560px,1fr) 340px;gap:18px;align-items:start}
+.sidecol{display:flex;flex-direction:column;gap:18px}
+table.cal{width:100%;border-collapse:collapse;table-layout:fixed}
+table.cal th{color:var(--muted);font-size:12px;padding:6px;text-align:left}
+table.cal td{height:104px;vertical-align:top;border:1px solid #eef2f7;padding:6px;font-size:13px;cursor:pointer}
+table.cal td:hover{background:#f7fafd}
+table.cal td.today{background:#fff3f0}
+table.cal td.sel{outline:2px solid var(--coral);outline-offset:-2px}
+table.cal td .d{font-weight:700;color:var(--navy)}
+.ev{display:block;background:#e3ecf7;border-radius:6px;padding:1px 6px;margin-top:3px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev.todo{background:#ffe9e5}.ev.done{background:#edf1f5;color:var(--muted);text-decoration:line-through}
+/* 운동: 좌우 배치 */
+.workgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.workgrid .wide{grid-column:1/-1}
+/* 일기: 넓은 읽기 열 */
+.diarywrap{max-width:860px;margin:0 auto}
+textarea{min-height:480px;resize:vertical;line-height:1.75;font-size:15px}
+/* 설정 오버레이 */
+#setup{position:fixed;inset:0;background:rgba(18,38,63,.55);display:flex;align-items:center;justify-content:center;z-index:50}
+#setup .card{width:520px;max-width:92vw;padding:28px}
+#setup h2{margin:0 0 8px;color:var(--navy)}
+.shortcuts{color:#7e97b5;font-size:11px;line-height:1.9;padding:0 6px}
+@media(max-width:1180px){.dash{grid-template-columns:1fr}.sidecol{display:grid;grid-template-columns:1fr 1fr}}
+@media(max-width:860px){#app{grid-template-columns:64px 1fr}aside nav button span.lbl,aside h1,aside .date,.shortcuts{display:none}
+ .workgrid,.sidecol{grid-template-columns:1fr}#search{width:160px}main{padding:16px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside>
+    <h1>my-캘린더</h1>
+    <p class="date" id="sideDate"></p>
+    <nav id="tabs" class="hidden">
+      <button data-tab="home" class="on"><span class="lbl">대시보드</span><kbd>1</kbd></button>
+      <button data-tab="workout"><span class="lbl">운동 · 영양</span><kbd>2</kbd></button>
+      <button data-tab="diary"><span class="lbl">일기</span><kbd>3</kbd></button>
+    </nav>
+    <div class="sp"></div>
+    <p class="shortcuts">t 오늘 · n 새 할 일<br>/ 검색 · 1~3 탭 이동</p>
+    <span id="status"></span>
+    <div class="foot"><button id="reloadBtn" class="btn ghost hidden">새로고침</button></div>
+  </aside>
+  <main>
+    <div class="topbar">
+      <h2 id="pageTitle">대시보드</h2>
+      <div class="sp"></div>
+      <input id="search" placeholder="검색 (일정·할 일·종목)  /">
+    </div>
+    <div id="searchResults" class="card hidden" style="margin-bottom:18px"></div>
+
+    <section id="view-home">
+      <div class="dash">
+        <div class="card">
+          <div class="row" style="margin-bottom:8px">
+            <button id="prevMonth" class="btn ghost" style="flex:0 0 auto">‹</button>
+            <h3 id="monthTitle" style="text-align:center;margin:0;font-size:17px"></h3>
+            <button id="nextMonth" class="btn ghost" style="flex:0 0 auto">›</button>
+            <button id="goToday" class="btn ghost" style="flex:0 0 auto">오늘</button>
+          </div>
+          <table class="cal"><thead><tr><th>일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th>토</th></tr></thead>
+          <tbody id="calBody"></tbody></table>
+        </div>
+        <div class="sidecol">
+          <div class="card"><h3 id="selTitle">오늘 일정</h3><ul id="selEvents"></ul></div>
+          <div class="card"><h3>To-Do</h3><ul id="selTodos"></ul>
+            <div class="row" style="margin-top:12px"><input id="newTodo" placeholder="새 할 일 (n)"><button id="addTodo" class="btn">추가</button></div></div>
+          <div class="card"><h3>D-day</h3><ul id="ddayList"></ul></div>
+          <div class="card"><h3>오늘 요약</h3><div class="kpi" id="todayKpi"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-workout" class="hidden">
+      <div class="workgrid">
+        <div class="card"><h3>오늘 운동</h3><div id="workoutToday"></div></div>
+        <div class="card"><h3>오늘 영양</h3><div id="nutritionToday"></div>
+          <label>단백질 추가 (g)</label><input id="nutProtein" type="number" min="0" step="0.1">
+          <label>칼로리 추가 (kcal)</label><input id="nutKcal" type="number" min="0">
+          <div class="row" style="margin-top:12px"><span></span><button id="nutAdd" class="btn">추가</button></div>
+        </div>
+        <div class="card wide"><h3>운동 추가</h3>
+          <div class="row">
+            <div><label>종목 이름</label><input id="exName" placeholder="예: 벤치프레스"></div>
+            <div><label>세트 (무게x횟수, 웜업 w 접두사)</label><input id="exSets" placeholder="60x10,60x8,50x12"></div>
+            <div><label>주동근</label><input id="exPrimary" placeholder="가슴"></div>
+            <div><label>보조근 (선택)</label><input id="exSecondary" placeholder="삼두, 전면 어깨"></div>
+            <div style="flex:0 0 130px"><label>관절</label><select id="exJoint"><option>다관절</option><option>단관절</option></select></div>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <label style="margin:0"><input type="checkbox" id="exBoth" style="width:auto"> 덤벨 양손 ×2</label>
+            <span></span><button id="exAdd" class="btn">추가</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-diary" class="hidden">
+      <div class="diarywrap"><div class="card">
+        <div class="row"><input type="date" id="diaryDate" style="flex:0 0 180px"><span class="muted" id="diaryMeta"></span></div>
+        <label>일기</label><textarea id="diaryText" placeholder="오늘 하루를 기록하세요"></textarea>
+        <div class="row" style="margin-top:12px"><span class="muted">저장하면 앱과 동기화됩니다. 삭제는 앱에서 하세요.</span><button id="diarySave" class="btn">저장</button></div>
+      </div></div>
+    </section>
+  </main>
+</div>
+
+<div id="setup">
+  <div class="card">
+    <h2>연결 설정</h2>
+    <p class="muted">Google Cloud Console에서 만든 <b>웹 OAuth 클라이언트 ID</b>와 <b>API 키</b>를 한 번만 입력하세요. 이 브라우저에만 저장됩니다. 만드는 방법은 README.md를 보세요.</p>
+    <label>OAuth 클라이언트 ID</label>
+    <input id="clientId" placeholder="xxxx.apps.googleusercontent.com">
+    <label>API 키 (Picker용)</label>
+    <input id="apiKey" placeholder="AIza...">
+    <div class="row" style="margin-top:18px">
+      <button id="loginBtn" class="btn">Google 로그인</button>
+      <button id="pickBtn" class="btn ghost hidden">my-calendar-shared.json 선택</button>
+    </div>
+    <p id="setupMsg" class="muted"></p>
+  </div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const LS={cid:"mc_client_id",key:"mc_api_key",fid:"mc_file_id"};
+let token=null,data=null,fileId=localStorage.getItem(LS.fid)||null;
+let calCursor=new Date();calCursor.setDate(1);
+
+const pad=n=>String(n).padStart(2,"0");
+const fmtDate=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const todayStr=()=>fmtDate(new Date());
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function setStatus(t){$("status").textContent=t}
+function arr(k){if(!Array.isArray(data[k]))data[k]=[];return data[k]}
+
+/* ---------- 인증 ---------- */
+$("clientId").value=localStorage.getItem(LS.cid)||"";
+$("apiKey").value=localStorage.getItem(LS.key)||"";
+$("loginBtn").onclick=()=>{
+  const cid=$("clientId").value.trim(),key=$("apiKey").value.trim();
+  if(!cid||!key){$("setupMsg").textContent="클라이언트 ID와 API 키를 모두 입력하세요.";return}
+  localStorage.setItem(LS.cid,cid);localStorage.setItem(LS.key,key);
+  const tc=google.accounts.oauth2.initTokenClient({client_id:cid,
+    scope:"https://www.googleapis.com/auth/drive.file",
+    callback:r=>{if(r.error){$("setupMsg").textContent="로그인 실패: "+r.error;return}
+      token=r.access_token;$("pickBtn").classList.remove("hidden");
+      $("setupMsg").textContent=fileId?"로그인 완료. 저장된 파일을 불러옵니다.":"로그인 완료. 공유 파일을 선택하세요.";
+      if(fileId)loadFile();}});
+  tc.requestAccessToken();
+};
+
+/* ---------- Picker ---------- */
+$("pickBtn").onclick=()=>{
+  gapi.load("picker",()=>{
+    const view=new google.picker.DocsView(google.picker.ViewId.DOCS)
+      .setQuery("my-calendar-shared.json").setIncludeFolders(false);
+    new google.picker.PickerBuilder().addView(view)
+      .setOAuthToken(token).setDeveloperKey(localStorage.getItem(LS.key))
+      .setCallback(cb=>{
+        if(cb.action===google.picker.Action.PICKED){
+          fileId=cb.docs[0].id;localStorage.setItem(LS.fid,fileId);loadFile();
+        }}).build().setVisible(true);
+  });
+};
+
+/* ---------- Drive 입출력 ---------- */
+async function driveFetch(url,opts={}){
+  const r=await fetch(url,{...opts,headers:{Authorization:"Bearer "+token,...(opts.headers||{})}});
+  if(!r.ok)throw new Error("Drive 오류 "+r.status);
+  return r;
+}
+async function loadFile(){
+  setStatus("불러오는 중…");
+  try{
+    const r=await driveFetch("https://www.googleapis.com/drive/v3/files/"+fileId+"?alt=media");
+    data=await r.json();
+    $("setup").classList.add("hidden");$("tabs").classList.remove("hidden");
+    $("reloadBtn").classList.remove("hidden");
+    setStatus("동기화됨 "+new Date().toLocaleTimeString("ko-KR"));
+    renderAll();
+  }catch(e){setStatus("");$("setupMsg").textContent="파일을 불러오지 못했습니다: "+e.message+" (파일을 다시 선택해 보세요)"}
+}
+let saveTimer=null;
+function save(){
+  data.exportedAt=Date.now();
+  setStatus("저장 중…");
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(async()=>{
+    try{
+      await driveFetch("https://www.googleapis.com/upload/drive/v3/files/"+fileId+"?uploadType=media",
+        {method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+      setStatus("저장됨 "+new Date().toLocaleTimeString("ko-KR"));
+    }catch(e){setStatus("저장 실패: "+e.message)}
+  },400);
+}
+$("reloadBtn").onclick=loadFile;
+
+/* ---------- 계산 ---------- */
+function volumeOf(e){
+  let v=0;for(const s of String(e.setsText||"").split(",")){
+    const t=s.trim();if(!t||t.startsWith("w"))continue;
+    const m=t.match(/^([\d.]+)x(\d+)$/);if(m)v+=parseFloat(m[1])*parseInt(m[2]);
+  }return v*(e.weightMultiplier||1);
+}
+const eventsOn=d=>arr("events").filter(e=>{
+  const s=new Date(e.startTimeMillis),en=new Date(e.endTimeMillis);
+  return fmtDate(s)<=d&&d<=fmtDate(new Date(en.getTime()-(e.isAllDay?86400000:0)))||fmtDate(s)===d;
+}).sort((a,b)=>a.startTimeMillis-b.startTimeMillis);
+const todosOn=d=>arr("todos").filter(t=>t.startDate<=d&&d<=t.endDate);
+const timeStr=ms=>{const d=new Date(ms);return pad(d.getHours())+":"+pad(d.getMinutes())};
+
+/* ---------- 렌더 ---------- */
+let selDate=todayStr();
+$("sideDate").textContent=new Date().toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"long"});
+function renderAll(){renderDash();renderWorkout();renderDiary()}
+function renderDash(){
+  const y=calCursor.getFullYear(),m=calCursor.getMonth();
+  $("monthTitle").textContent=y+"년 "+(m+1)+"월";
+  const first=new Date(y,m,1),start=new Date(y,m,1-first.getDay());
+  let html="";
+  for(let w=0;w<6;w++){html+="<tr>";
+    for(let d=0;d<7;d++){const cur=new Date(start);cur.setDate(start.getDate()+w*7+d);
+      const ds=fmtDate(cur),inM=cur.getMonth()===m;
+      html+=`<td data-date="${ds}" class="${ds===todayStr()?"today":""} ${ds===selDate?"sel":""}" style="${inM?"":"opacity:.35"}">
+        <span class="d">${cur.getDate()}</span>
+        ${eventsOn(ds).slice(0,3).map(e=>`<span class="ev">${esc(e.title)}</span>`).join("")}
+        ${todosOn(ds).slice(0,2).map(t=>`<span class="ev todo ${t.isCompleted?"done":""}">${esc(t.title)}</span>`).join("")}
+      </td>`;}
+    html+="</tr>";}
+  $("calBody").innerHTML=html;
+  document.querySelectorAll("#calBody td").forEach(td=>td.onclick=()=>{selDate=td.dataset.date;renderDash()});
+
+  const t=todayStr(),isToday=selDate===t;
+  $("selTitle").textContent=(isToday?"오늘":selDate)+" 일정";
+  const evs=eventsOn(selDate);
+  $("selEvents").innerHTML=evs.length?evs.map(e=>
+    `<li><span class="pill navy">${e.isAllDay?"종일":timeStr(e.startTimeMillis)}</span><span>${esc(e.title)}</span></li>`).join("")
+    :'<li class="muted">일정이 없습니다</li>';
+  const tds=todosOn(selDate);
+  $("selTodos").innerHTML=tds.length?tds.map(td=>{
+      const i=data.todos.indexOf(td);
+      return `<li><input type="checkbox" style="width:auto" data-todo="${i}" ${td.isCompleted?"checked":""}>
+      <span class="${td.isCompleted?"done":""}">${esc(td.title)}</span></li>`}).join("")
+    :'<li class="muted">할 일이 없습니다</li>';
+  document.querySelectorAll("[data-todo]").forEach(cb=>cb.onchange=()=>{
+    data.todos[+cb.dataset.todo].isCompleted=cb.checked;save();renderDash();});
+
+  const ddays=arr("ddays").map(d=>({...d,diff:Math.round((new Date(d.date)-new Date(t))/86400000)}))
+    .sort((a,b)=>Math.abs(a.diff)-Math.abs(b.diff)).slice(0,6);
+  $("ddayList").innerHTML=ddays.length?ddays.map(d=>
+    `<li><span class="pill">${d.diff===0?"D-Day":d.diff>0?"D-"+d.diff:"D+"+(-d.diff)}</span><span>${esc(d.title)}</span><span class="muted">${esc(d.date)}</span></li>`).join("")
+    :'<li class="muted">D-day가 없습니다</li>';
+
+  const exs=arr("exercise_entries").filter(e=>e.date===t);
+  const vol=exs.reduce((s,e)=>s+volumeOf(e),0);
+  const nut=arr("nutrition").find(n=>n.date===t)||{};
+  const diary=arr("diary").find(d=>d.date===t);
+  $("todayKpi").innerHTML=`
+    <div><div class="big">${vol.toLocaleString()}</div><div class="unit">운동 볼륨 kg · ${exs.length}종목</div></div>
+    <div><div class="big">${Math.round(nut.proteinG||0)}<span class="unit"> g</span></div><div class="unit">단백질 · ${Math.round(nut.caloriesKcal||0)} kcal</div></div>
+    <div><div class="big">${diary&&diary.content?"작성됨":"미작성"}</div><div class="unit">오늘 일기</div></div>`;
+}
+$("addTodo").onclick=addTodo;
+$("newTodo").addEventListener("keydown",e=>{if(e.key==="Enter")addTodo()});
+function addTodo(){
+  const v=$("newTodo").value.trim();if(!v)return;
+  arr("todos").push({title:v,startDate:selDate,endDate:selDate,isCompleted:false,colorArgb:-14540253,
+    emoji:null,tags:"",tagsCustomized:true,recurrence:null});
+  $("newTodo").value="";save();renderDash();
+}
+$("prevMonth").onclick=()=>{calCursor.setMonth(calCursor.getMonth()-1);renderDash()};
+$("nextMonth").onclick=()=>{calCursor.setMonth(calCursor.getMonth()+1);renderDash()};
+$("goToday").onclick=goToday;
+function goToday(){calCursor=new Date();calCursor.setDate(1);selDate=todayStr();renderDash()}
+
+function renderWorkout(){
+  const t=todayStr(),exs=arr("exercise_entries").filter(e=>e.date===t);
+  const vol=exs.reduce((s,e)=>s+volumeOf(e),0);
+  $("workoutToday").innerHTML=`<div class="big">${vol.toLocaleString()}<span class="unit"> kg</span></div>
+    <ul>${exs.length?exs.map(e=>`<li><span><b>${esc(e.name)}</b><br><span class="muted">${esc(e.setsText)} · ${esc(e.muscleTags)}${e.weightMultiplier===2?" · 양손 ×2":""}</span></span>
+    <span class="pill navy">${volumeOf(e).toLocaleString()}kg</span></li>`).join("")
+    :'<li class="muted">오늘 기록이 없습니다</li>'}</ul>`;
+  const nut=arr("nutrition").find(n=>n.date===t)||{};
+  $("nutritionToday").innerHTML=`<div class="kpi">
+    <div><div class="big">${Math.round(nut.caloriesKcal||0)}</div><div class="unit">kcal</div></div>
+    <div><div class="big">${Math.round(nut.proteinG||0)}<span class="unit"> g</span></div><div class="unit">단백질</div></div>
+    <div><div class="big">${Math.round(nut.carbsG||0)}<span class="unit"> g</span></div><div class="unit">탄수화물</div></div>
+    <div><div class="big">${Math.round(nut.fatG||0)}<span class="unit"> g</span></div><div class="unit">지방</div></div></div>`;
+}
+$("exAdd").onclick=()=>{
+  const name=$("exName").value.trim(),sets=$("exSets").value.trim();
+  if(!name||!sets){alert("종목 이름과 세트를 입력하세요.");return}
+  const pri=$("exPrimary").value.trim(),sec=$("exSecondary").value.trim();
+  const now=Date.now();
+  arr("exercise_entries").push({date:todayStr(),name,
+    muscleTags:sec?pri+"|"+sec:pri,setsText:sets,createdAt:now,updatedAt:now,
+    groupId:null,groupType:null,weightMultiplier:$("exBoth").checked?2:1,
+    jointType:$("exJoint").value});
+  $("exName").value=$("exSets").value="";
+  save();renderWorkout();renderDash();
+};
+$("nutAdd").onclick=()=>{
+  const p=parseFloat($("nutProtein").value)||0,k=parseFloat($("nutKcal").value)||0;
+  if(!p&&!k)return;
+  const t=todayStr();let nut=arr("nutrition").find(n=>n.date===t);
+  if(!nut){nut={date:t,proteinG:0,creatineG:0,caloriesKcal:0,carbsG:0,fatG:0,updatedAt:0};
+    data.nutrition.push(nut);}
+  nut.proteinG=(nut.proteinG||0)+p;nut.caloriesKcal=(nut.caloriesKcal||0)+k;
+  nut.updatedAt=Date.now();
+  $("nutProtein").value=$("nutKcal").value="";
+  save();renderWorkout();renderDash();
+};
+
+/* ---------- 일기 ---------- */
+$("diaryDate").value=todayStr();
+$("diaryDate").onchange=renderDiary;
+function renderDiary(){
+  const d=$("diaryDate").value||todayStr();
+  const e=arr("diary").find(x=>x.date===d);
+  $("diaryText").value=e?e.content||"":"";
+  $("diaryMeta").textContent=e?"마지막 수정 "+new Date(e.updatedAt).toLocaleString("ko-KR"):"작성된 일기 없음";
+}
+$("diarySave").onclick=()=>{
+  const d=$("diaryDate").value||todayStr();
+  let e=arr("diary").find(x=>x.date===d);
+  if(!e){e={date:d,content:"",updatedAt:0,mood:null};data.diary.push(e);}
+  e.content=$("diaryText").value;e.updatedAt=Date.now();
+  save();renderDiary();renderDash();
+};
+
+/* ---------- 검색 ---------- */
+$("search").addEventListener("input",()=>{
+  const q=$("search").value.trim().toLowerCase(),box=$("searchResults");
+  if(!q||!data){box.classList.add("hidden");return}
+  const hit=[];
+  arr("events").forEach(e=>{if(e.title.toLowerCase().includes(q))
+    hit.push(["일정",e.title,fmtDate(new Date(e.startTimeMillis))])});
+  arr("todos").forEach(t=>{if(t.title.toLowerCase().includes(q))hit.push(["할 일",t.title,t.startDate])});
+  arr("exercise_entries").forEach(e=>{if(e.name.toLowerCase().includes(q))hit.push(["운동",e.name,e.date])});
+  arr("diary").forEach(d=>{if((d.content||"").toLowerCase().includes(q))
+    hit.push(["일기",d.content.slice(0,60),d.date])});
+  box.innerHTML="<h3>검색 결과 "+hit.length+"건</h3><ul>"+
+    (hit.slice(0,30).map(h=>`<li><span class="pill navy">${h[0]}</span><span>${esc(h[1])}</span><span class="muted">${esc(h[2])}</span></li>`).join("")
+    ||'<li class="muted">결과가 없습니다</li>')+"</ul>";
+  box.classList.remove("hidden");
+});
+
+/* ---------- 탭 + 단축키 ---------- */
+const TITLES={home:"대시보드",workout:"운동 · 영양",diary:"일기"};
+function showTab(tab){
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x.dataset.tab===tab));
+  ["home","workout","diary"].forEach(t=>$("view-"+t).classList.toggle("hidden",t!==tab));
+  $("pageTitle").textContent=TITLES[tab];
+}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+document.addEventListener("keydown",e=>{
+  const tag=(e.target.tagName||"").toLowerCase();
+  if(tag==="input"||tag==="textarea"||tag==="select"){
+    if(e.key==="Escape")e.target.blur();return;}
+  if(e.key==="/"){e.preventDefault();$("search").focus()}
+  else if(e.key==="t"){showTab("home");goToday()}
+  else if(e.key==="n"){showTab("home");$("newTodo").focus()}
+  else if(e.key==="1")showTab("home");
+  else if(e.key==="2")showTab("workout");
+  else if(e.key==="3")showTab("diary");
+});
+</script>
+</body>
+</html>
