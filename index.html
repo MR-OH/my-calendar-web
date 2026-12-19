@@ -87,9 +87,53 @@ textarea{min-height:480px;resize:vertical;line-height:1.75;font-size:15px}
 @media(max-width:1180px){.dash{grid-template-columns:1fr}.sidecol{display:grid;grid-template-columns:1fr 1fr}}
 @media(max-width:860px){#app{grid-template-columns:64px 1fr}aside nav button span.lbl,aside h1,aside .date,.shortcuts{display:none}
  .workgrid,.sidecol{grid-template-columns:1fr}#search{width:160px}main{padding:16px}}
+
+.btn.sm{padding:5px 13px;font-size:12px}
+.btn.danger{background:#fff;color:#c93a26;border:1px solid #f3c1b8}
+.cardhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cardhead h3{margin:0 0 12px}
+#offlineBar{position:fixed;top:0;left:0;right:0;z-index:80;background:#c93a26;color:#fff;text-align:center;padding:8px;font-weight:700;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--border);background:#f7fafd;border-radius:999px;padding:7px 13px;cursor:pointer;font-size:13px}
+.chip:hover{border-color:var(--coral)}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chip small{color:var(--muted)} .chip.on small{color:#cfe0f2}
+.catalog{max-height:420px;overflow:auto;margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
+.catalog .cat{padding:8px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.catalog .cat:hover{background:#f7fafd;border-color:var(--border)}
+.photogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.photogrid.small{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-top:14px}
+.photo{background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;cursor:pointer}
+.photo img{width:100%;height:190px;object-fit:cover;display:block;background:#dfe7f0}
+.photogrid.small .photo img{height:130px}
+.photo .meta{padding:9px 12px;font-size:12px;color:var(--muted)}
+.photo .meta b{color:var(--navy);font-size:13px}
+#modal,#photoViewer{position:fixed;inset:0;background:rgba(18,38,63,.55);display:flex;align-items:flex-start;justify-content:center;z-index:60;overflow:auto;padding:36px 16px}
+.modalcard{width:560px;max-width:94vw;padding:24px}
+.wide-modal{width:820px}
+.modalcard textarea{min-height:110px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.daysummary{background:#f4f7fb;border-radius:12px;padding:12px 14px;margin:14px 0;line-height:1.8;font-size:13px}
+.aichat{display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow:auto;padding:6px 2px}
+.bubble{max-width:82%;padding:11px 15px;border-radius:16px;line-height:1.65;white-space:pre-wrap}
+.bubble.me{align-self:flex-end;background:var(--navy);color:#fff;border-bottom-right-radius:4px}
+.bubble.ai{align-self:flex-start;background:#f0f4f9;border-bottom-left-radius:4px}
+.rings{display:flex;gap:26px;flex-wrap:wrap}
+.ring{text-align:center}
+.ring .lbl2{font-size:12px;color:var(--muted);margin-top:4px}
+.slotbox{border:1px solid #eef2f7;border-radius:12px;padding:10px 13px;margin-top:10px}
+.groupbox{border:1px dashed #f0b7ac;border-radius:12px;padding:8px 12px;margin:8px 0;background:#fff8f6}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.compare img{width:100%;border-radius:12px}
+.colorDot{display:inline-block;width:12px;height:12px;border-radius:50%;flex:0 0 auto}
+li .grow{flex:1;min-width:0}
+.iconbtn{background:none;border:0;cursor:pointer;color:var(--muted);font-size:13px;padding:3px 7px;border-radius:8px}
+.iconbtn:hover{background:#eef2f7;color:var(--navy)}
+@media(max-width:900px){.catalog{grid-template-columns:1fr}.compare{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+<div id="offlineBar" class="hidden">오프라인 상태입니다. 수정 내용은 연결이 돌아온 뒤 저장됩니다.</div>
 <div id="app">
   <aside>
     <h1>my-캘린더</h1>
@@ -97,11 +141,14 @@ textarea{min-height:480px;resize:vertical;line-height:1.75;font-size:15px}
     <nav id="tabs" class="hidden">
       <button data-tab="home" class="on"><span class="lbl">대시보드</span><kbd>1</kbd></button>
       <button data-tab="workout"><span class="lbl">운동 · 영양</span><kbd>2</kbd></button>
-      <button data-tab="diary"><span class="lbl">일기</span><kbd>3</kbd></button>
-      <button data-tab="stats"><span class="lbl">통계</span><kbd>4</kbd></button>
+      <button data-tab="photos"><span class="lbl">사진</span><kbd>3</kbd></button>
+      <button data-tab="diary"><span class="lbl">일기</span><kbd>4</kbd></button>
+      <button data-tab="stats"><span class="lbl">통계</span><kbd>5</kbd></button>
+      <button data-tab="ai"><span class="lbl">AI</span><kbd>6</kbd></button>
+      <button data-tab="settings"><span class="lbl">설정</span><kbd>7</kbd></button>
     </nav>
     <div class="sp"></div>
-    <p class="shortcuts">t 오늘 · n 새 할 일<br>/ 검색 · 1~4 탭 이동</p>
+    <p class="shortcuts">t 오늘 · n 새 할 일<br>/ 검색 · 1~7 탭 이동</p>
     <span id="status"></span>
     <div class="foot"><button id="reloadBtn" class="btn ghost hidden">새로고침</button></div>
   </aside>
@@ -109,62 +156,96 @@ textarea{min-height:480px;resize:vertical;line-height:1.75;font-size:15px}
     <div class="topbar">
       <h2 id="pageTitle">대시보드</h2>
       <div class="sp"></div>
-      <input id="search" placeholder="검색 (일정·할 일·종목)  /">
+      <input id="search" placeholder="검색 (일정·할 일·종목·일기)  /">
     </div>
     <div id="searchResults" class="card hidden" style="margin-bottom:18px"></div>
 
     <section id="view-home">
+      <div id="morningCard" class="card hidden" style="margin-bottom:18px"><h3>✦ 아침 AI 요약</h3><div id="morningSummary" style="white-space:pre-wrap;line-height:1.7"></div></div>
       <div class="dash">
-        <div class="card">
-          <div class="row" style="margin-bottom:8px">
-            <button id="prevMonth" class="btn ghost" style="flex:0 0 auto">‹</button>
-            <h3 id="monthTitle" style="text-align:center;margin:0;font-size:17px"></h3>
-            <button id="nextMonth" class="btn ghost" style="flex:0 0 auto">›</button>
-            <button id="goToday" class="btn ghost" style="flex:0 0 auto">오늘</button>
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div class="card">
+            <div class="row" style="margin-bottom:8px">
+              <button id="prevMonth" class="btn ghost" style="flex:0 0 auto">‹</button>
+              <h3 id="monthTitle" style="text-align:center;margin:0;font-size:17px"></h3>
+              <button id="nextMonth" class="btn ghost" style="flex:0 0 auto">›</button>
+              <button id="goToday" class="btn ghost" style="flex:0 0 auto">오늘</button>
+            </div>
+            <table class="cal"><thead><tr><th>일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th>토</th></tr></thead>
+            <tbody id="calBody"></tbody></table>
           </div>
-          <table class="cal"><thead><tr><th>일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th>토</th></tr></thead>
-          <tbody id="calBody"></tbody></table>
+          <div class="card"><h3>주간 목표</h3><div id="weeklyRing"></div></div>
         </div>
         <div class="sidecol">
-          <div class="card"><h3 id="selTitle">오늘 일정</h3><ul id="selEvents"></ul></div>
+          <div class="card"><div class="cardhead"><h3 id="selTitle">오늘 일정</h3><button class="btn ghost sm" id="addEventBtn">+ 일정</button></div><ul id="selEvents"></ul></div>
           <div class="card"><h3>To-Do</h3><ul id="selTodos"></ul>
             <div class="row" style="margin-top:12px"><input id="newTodo" placeholder="새 할 일 (n)"><button id="addTodo" class="btn">추가</button></div></div>
-          <div class="card"><h3>D-day</h3><ul id="ddayList"></ul></div>
+          <div class="card"><div class="cardhead"><h3>D-day</h3><button class="btn ghost sm" id="addDdayBtn">+ D-day</button></div><ul id="ddayList"></ul></div>
           <div class="card"><h3>오늘 요약</h3><div class="kpi" id="todayKpi"></div></div>
         </div>
       </div>
     </section>
 
     <section id="view-workout" class="hidden">
+      <div class="row" style="margin-bottom:18px;justify-content:flex-start">
+        <input type="date" id="workDate" style="flex:0 0 180px">
+        <button class="btn ghost" id="workTodayBtn" style="flex:0 0 auto">오늘</button>
+        <label style="margin:0;flex:0 0 auto"><input type="checkbox" id="restDay" style="width:auto"> 휴일 (쉬는 날)</label>
+        <span class="muted" id="workDateLabel"></span>
+      </div>
       <div class="workgrid">
-        <div class="card"><h3>오늘 운동</h3><div id="workoutToday"></div></div>
-        <div class="card"><h3>오늘 영양</h3><div id="nutritionToday"></div>
-          <label>단백질 추가 (g)</label><input id="nutProtein" type="number" min="0" step="0.1">
-          <label>칼로리 추가 (kcal)</label><input id="nutKcal" type="number" min="0">
-          <div class="row" style="margin-top:12px"><span></span><button id="nutAdd" class="btn">추가</button></div>
+        <div class="card"><div class="cardhead"><h3>운동 기록</h3><button class="btn ghost sm" id="addExBtn">+ 종목</button></div><div id="workoutToday"></div>
+          <h3 style="margin-top:18px">유산소</h3><div id="cardioList"></div>
+          <div class="row" style="margin-top:10px"><span></span><button class="btn ghost sm" id="addCardioBtn">+ 유산소</button></div>
+          <h3 style="margin-top:18px">루틴</h3><div id="routineList"></div>
         </div>
-        <div class="card wide"><h3>운동 추가</h3>
-          <div class="row">
-            <div><label>종목 이름</label><input id="exName" placeholder="예: 벤치프레스"></div>
-            <div><label>세트 (무게x횟수, 웜업 w 접두사)</label><input id="exSets" placeholder="60x10,60x8,50x12"></div>
-            <div><label>주동근</label><input id="exPrimary" placeholder="가슴"></div>
-            <div><label>보조근 (선택)</label><input id="exSecondary" placeholder="삼두, 전면 어깨"></div>
-            <div style="flex:0 0 130px"><label>관절</label><select id="exJoint"><option>다관절</option><option>단관절</option></select></div>
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div class="card"><h3>영양</h3><div id="nutritionToday"></div><div id="mealSlots"></div>
+            <div class="row" style="margin-top:12px"><button class="btn ghost sm" id="addMealBtn">+ 식사 기록</button><button class="btn ghost sm" id="aiNutBtn">✦ AI로 입력</button><span></span></div>
+            <h3 style="margin-top:18px">자주 먹는 음식</h3><div id="quickFoods" class="chips"></div>
+            <div class="row" style="margin-top:10px"><span></span><button class="btn ghost sm" id="addFoodBtn">+ 내 음식</button></div>
+            <h3 style="margin-top:18px">식사 내역</h3><div id="mealHistory"></div>
           </div>
-          <div class="row" style="margin-top:12px">
-            <label style="margin:0"><input type="checkbox" id="exBoth" style="width:auto"> 덤벨 양손 ×2</label>
-            <span></span><button id="exAdd" class="btn">추가</button>
-          </div>
+          <div class="card"><h3>영양제</h3><div id="suppList"></div>
+            <div class="row" style="margin-top:10px"><span></span><button class="btn ghost sm" id="addSuppBtn">+ 영양제</button></div></div>
+          <div class="card"><h3>체중</h3><div id="weightBox"></div>
+            <div class="row" style="margin-top:10px"><input id="weightInput" type="number" step="0.1" min="0" placeholder="오늘 체중 kg"><button class="btn" id="weightSave">기록</button></div></div>
         </div>
+        <div class="card wide"><div class="cardhead"><h3>운동 카탈로그 <span class="muted" id="catalogCount"></span></h3></div>
+          <div class="row"><input id="catalogSearch" placeholder="종목·기구·근육 검색 (예: 덤벨, 케이블, 가슴)">
+          <select id="catalogJoint" style="flex:0 0 140px"><option value="">관절 전체</option><option>다관절</option><option>단관절</option></select>
+          <select id="catalogEquip" style="flex:0 0 140px"><option value="">기구 전체</option><option>바벨</option><option>덤벨</option><option>머신</option><option>케이블</option><option>스미스</option><option>맨몸</option><option>케틀벨</option></select></div>
+          <div id="catalogList" class="catalog"></div>
+        </div>
+        <div class="card wide hidden" id="exHistoryCard"><h3 id="exHistoryTitle">종목 기록</h3><div id="exHistory"></div></div>
       </div>
     </section>
 
+    <section id="view-photos" class="hidden">
+      <div class="row" style="margin-bottom:18px;justify-content:flex-start">
+        <div class="seg" id="photoFilter">
+          <button data-cat="" class="on">전체</button><button data-cat="WORKOUT">운동</button>
+          <button data-cat="MEAL">식단</button><button data-cat="DIARY">일기</button>
+        </div>
+        <span class="muted" id="photoCount"></span><span style="flex:1"></span>
+        <button class="btn ghost" id="compareBtn" style="flex:0 0 auto">전후 비교</button>
+      </div>
+      <div id="compareBox" class="card hidden" style="margin-bottom:18px"><h3>전후 비교</h3><div id="compareInner"></div></div>
+      <div id="photoGrid" class="photogrid"></div>
+    </section>
+
     <section id="view-diary" class="hidden">
-      <div class="diarywrap"><div class="card">
-        <div class="row"><input type="date" id="diaryDate" style="flex:0 0 180px"><span class="muted" id="diaryMeta"></span></div>
-        <label>일기</label><textarea id="diaryText" placeholder="오늘 하루를 기록하세요"></textarea>
-        <div class="row" style="margin-top:12px"><span class="muted">저장하면 앱과 동기화됩니다. 삭제는 앱에서 하세요.</span><button id="diarySave" class="btn">저장</button></div>
-      </div></div>
+      <div class="diarywrap">
+        <div id="pastToday"></div>
+        <div class="card">
+          <div class="row"><input type="date" id="diaryDate" style="flex:0 0 180px"><span class="muted" id="diaryMeta"></span></div>
+          <div id="diaryDaySummary" class="daysummary"></div>
+          <label>기분</label><div id="moodRow" class="chips"></div>
+          <label>일기</label><textarea id="diaryText" placeholder="오늘 하루를 기록하세요"></textarea>
+          <div id="diaryPhotos" class="photogrid small"></div>
+          <div class="row" style="margin-top:12px"><span class="muted">저장하면 앱과 동기화됩니다.</span><button id="diarySave" class="btn">저장</button></div>
+        </div>
+      </div>
     </section>
 
     <section id="view-stats" class="hidden">
@@ -186,8 +267,62 @@ textarea{min-height:480px;resize:vertical;line-height:1.75;font-size:15px}
         <div class="card wide"><h3>종목별 PR</h3><div id="statPrs"></div></div>
       </div>
     </section>
+
+    <section id="view-ai" class="hidden">
+      <div class="workgrid">
+        <div class="card wide"><h3>✦ AI 비서</h3>
+          <div class="row"><input id="geminiKey" type="password" placeholder="Gemini API 키 (이 브라우저에만 저장)">
+          <input id="geminiModel" style="flex:0 0 220px" placeholder="모델 (예: gemini-2.5-flash)"></div>
+          <p class="muted">키는 localStorage에만 저장되고 동기화 파일에 들어가지 않습니다. 기록 추가 같은 동작은 실행 전에 확인을 받습니다.</p>
+          <div id="aiChat" class="aichat"></div>
+          <div class="row" style="margin-top:12px"><input id="aiInput" placeholder="예: 단백질 30g 추가해줘 / 내일 투두로 장보기 넣어줘 / 벤치 60kg 10개 3세트 기록해줘">
+          <button class="btn" id="aiSend">보내기</button></div>
+          <div class="row" style="margin-top:10px;justify-content:flex-start">
+            <button class="btn ghost sm" id="aiWeeklyBtn">주간 회고 생성</button>
+            <button class="btn ghost sm" id="aiNutBtn2">영양 추정</button>
+            <span class="muted">사진 평가는 사진 탭에서 사진을 눌러 실행하세요.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-settings" class="hidden">
+      <div class="workgrid">
+        <div class="card"><h3>프로필 · 목표</h3><div id="profileForm"></div>
+          <div class="row" style="margin-top:14px"><span></span><button class="btn" id="profileSave">저장</button></div></div>
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div class="card"><h3>동기화</h3><div id="syncStatus"></div>
+            <div class="row" style="margin-top:12px;justify-content:flex-start">
+              <button class="btn ghost sm" id="syncReload">다시 불러오기</button>
+              <button class="btn ghost sm" id="syncSaveNow">지금 저장</button>
+              <button class="btn ghost sm" id="changeFile">파일 다시 선택</button>
+            </div></div>
+          <div class="card"><h3>데이터</h3>
+            <div class="row" style="justify-content:flex-start;flex-wrap:wrap">
+              <button class="btn ghost sm" id="csvWeight">체중 CSV</button>
+              <button class="btn ghost sm" id="csvWorkout">운동 CSV</button>
+              <button class="btn ghost sm" id="csvNutrition">영양 CSV</button>
+              <button class="btn ghost sm" id="backupDownload">백업 JSON 다운로드</button>
+              <label class="btn ghost sm" style="margin:0;cursor:pointer">백업 JSON 가져오기<input type="file" id="backupImport" accept="application/json" class="hidden"></label>
+            </div>
+            <p class="muted">가져오기는 현재 데이터를 파일 내용으로 교체한 뒤 동기화 파일에 저장합니다. 먼저 백업을 내려받아 두세요.</p>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 </div>
+
+<div id="modal" class="hidden"><div class="card modalcard">
+  <div class="cardhead"><h3 id="modalTitle"></h3><button class="btn ghost sm" id="modalClose">닫기</button></div>
+  <div id="modalBody"></div>
+  <div class="row" style="margin-top:16px"><span id="modalExtra"></span><span></span>
+  <button class="btn ghost" id="modalCancel">취소</button><button class="btn" id="modalOk">저장</button></div>
+</div></div>
+<div id="photoViewer" class="hidden"><div class="card modalcard wide-modal">
+  <div class="cardhead"><h3 id="pvTitle"></h3><button class="btn ghost sm" id="pvClose">닫기</button></div>
+  <div id="pvBody"></div>
+</div></div>
 
 <div id="setup">
   <div class="card">
@@ -205,6 +340,7 @@ textarea{min-height:480px;resize:vertical;line-height:1.75;font-size:15px}
   </div>
 </div>
 <script>
+
 "use strict";
 const $=id=>document.getElementById(id);
 const LS={cid:"mc_client_id",key:"mc_api_key",fid:"mc_file_id"};
@@ -267,14 +403,14 @@ async function loadFile(){
 }
 let saveTimer=null;
 function save(){
-  data.exportedAt=Date.now();
+  data.exportedAt=Date.now();pendingSave=true;if(!navigator.onLine){setStatus("오프라인 - 연결되면 저장됩니다");return}
   setStatus("저장 중…");
   clearTimeout(saveTimer);
   saveTimer=setTimeout(async()=>{
     try{
       await driveFetch("https://www.googleapis.com/upload/drive/v3/files/"+fileId+"?uploadType=media",
         {method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
-      setStatus("저장됨 "+new Date().toLocaleTimeString("ko-KR"));
+      pendingSave=false;setStatus("저장됨 "+new Date().toLocaleTimeString("ko-KR"));
     }catch(e){setStatus("저장 실패: "+e.message)}
   },400);
 }
@@ -294,11 +430,56 @@ const eventsOn=d=>arr("events").filter(e=>{
 const todosOn=d=>arr("todos").filter(t=>t.startDate<=d&&d<=t.endDate);
 const timeStr=ms=>{const d=new Date(ms);return pad(d.getHours())+":"+pad(d.getMinutes())};
 
-/* ---------- 렌더 ---------- */
+
+const CATALOG=[["벤치프레스", "가슴", "가슴", "삼두,전면 어깨", "다관절", "바벨", "바벨 프리웨이트 플랫"], ["인클라인 벤치프레스", "가슴", "가슴", "전면 어깨,삼두", "다관절", "바벨", "바벨 프리웨이트 인클라인"], ["인클라인 덤벨 프레스", "가슴", "가슴", "전면 어깨,삼두", "다관절", "덤벨", "덤벨 인클라인 프리웨이트"], ["스미스 인클라인 프레스", "가슴", "가슴", "전면 어깨,삼두", "다관절", "스미스", "스미스 스미스머신 머신 인클라인"], ["디클라인 벤치프레스", "가슴", "가슴", "삼두,전면 어깨", "다관절", "바벨", "바벨 디클라인 프리웨이트"], ["디클라인 덤벨 프레스", "가슴", "가슴", "삼두,전면 어깨", "다관절", "덤벨", "덤벨 디클라인"], ["스미스 디클라인 프레스", "가슴", "가슴", "삼두,전면 어깨", "다관절", "스미스", "스미스 스미스머신 머신 디클라인"], ["덤벨 벤치프레스", "가슴", "가슴", "삼두,전면 어깨", "다관절", "덤벨", "덤벨 프리웨이트"], ["스미스 벤치프레스", "가슴", "가슴", "삼두,전면 어깨", "다관절", "스미스", "스미스 스미스머신 머신"], ["체스트프레스 머신", "가슴", "가슴", "삼두,전면 어깨", "다관절", "머신", "머신 해머스트렝스 플레이트로디드 체스트프레스"], ["인클라인 체스트프레스 머신", "가슴", "가슴", "전면 어깨,삼두", "다관절", "머신", "머신 해머스트렝스 플레이트로디드 인클라인"], ["디클라인 체스트프레스 머신", "가슴", "가슴", "삼두,전면 어깨", "다관절", "머신", "머신 해머스트렝스 디클라인"], ["케이블 체스트프레스", "가슴", "가슴", "삼두,전면 어깨", "다관절", "케이블", "케이블 체스트프레스"], ["펙덱 플라이", "가슴", "가슴", "전면 어깨", "단관절", "머신", "머신 버터플라이 체스트플라이"], ["케이블 크로스오버", "가슴", "가슴", "전면 어깨", "단관절", "케이블", "케이블 케이블플라이 플라이"], ["케이블 플라이 하이", "가슴", "가슴", "", "단관절", "케이블", "케이블 플라이 하이풀리 하부가슴"], ["케이블 플라이 미드", "가슴", "가슴", "", "단관절", "케이블", "케이블 플라이 미드풀리"], ["케이블 플라이 로우", "가슴", "가슴", "전면 어깨", "단관절", "케이블", "케이블 플라이 로우풀리 상부가슴"], ["덤벨 플라이", "가슴", "가슴", "전면 어깨", "단관절", "덤벨", "덤벨 프리웨이트"], ["인클라인 덤벨 플라이", "가슴", "가슴", "전면 어깨", "단관절", "덤벨", "덤벨 인클라인 플라이"], ["덤벨 풀오버", "가슴", "가슴", "등,삼두", "단관절", "덤벨", "덤벨 풀오버"], ["딥스", "가슴", "가슴", "삼두,전면 어깨", "다관절", "맨몸", "맨몸 평행봉"], ["웨이트 딥스", "가슴", "가슴", "삼두,전면 어깨", "다관절", "맨몸", "맨몸 평행봉 중량딥스 딥벨트"], ["푸시업", "가슴", "가슴", "삼두,전면 어깨", "다관절", "맨몸", "맨몸 팔굽혀펴기"], ["인클라인 푸시업", "가슴", "가슴", "삼두,전면 어깨", "다관절", "맨몸", "맨몸 팔굽혀펴기 인클라인"], ["디클라인 푸시업", "가슴", "가슴", "삼두,전면 어깨", "다관절", "맨몸", "맨몸 팔굽혀펴기 디클라인"], ["데드리프트", "등", "햄스트링,둔근", "등,승모,전완", "다관절", "바벨", "바벨 프리웨이트 컨벤셔널"], ["스모 데드리프트", "등", "둔근,대퇴사두", "햄스트링,등,승모,전완", "다관절", "바벨", "바벨 스모 프리웨이트"], ["트랩바 데드리프트", "등", "대퇴사두,둔근", "햄스트링,등,승모", "다관절", "바벨", "바벨 트랩바 헥스바"], ["랙풀", "등", "등,승모", "둔근,햄스트링,전완", "다관절", "바벨", "바벨 랙풀 부분데드리프트"], ["랫풀다운", "등", "등", "이두,후면 어깨", "다관절", "케이블", "케이블 머신"], ["랫풀다운 머신", "등", "등", "이두,후면 어깨", "다관절", "머신", "머신 해머스트렝스 플레이트로디드 하이로우"], ["클로즈그립 랫풀다운", "등", "등", "이두", "다관절", "케이블", "케이블 클로즈그립 V바"], ["와이드그립 랫풀다운", "등", "등", "이두,후면 어깨", "다관절", "케이블", "케이블 와이드그립"], ["원암 랫풀다운", "등", "등", "이두", "다관절", "케이블", "케이블 원암 랫풀다운"], ["바벨로우", "등", "등", "이두,후면 어깨,승모", "다관절", "바벨", "바벨 프리웨이트 벤트오버"], ["펜들레이 로우", "등", "등", "이두,승모,후면 어깨", "다관절", "바벨", "바벨 펜들레이 프리웨이트"], ["덤벨 로우", "등", "등", "이두,후면 어깨", "다관절", "덤벨", "덤벨 프리웨이트"], ["원암 덤벨 로우", "등", "등", "이두,후면 어깨", "다관절", "덤벨", "덤벨 원암 프리웨이트"], ["체스트 서포티드 로우", "등", "등", "이두,후면 어깨,승모", "다관절", "덤벨", "덤벨 인클라인벤치 체스트서포티드"], ["풀업", "등", "등", "이두,후면 어깨,전완", "다관절", "맨몸", "맨몸 턱걸이 철봉"], ["친업", "등", "등,이두", "후면 어깨,전완", "다관절", "맨몸", "맨몸 턱걸이 철봉 언더그립"], ["어시스트 풀업 머신", "등", "등", "이두,후면 어깨", "다관절", "머신", "머신 어시스트 턱걸이 친업"], ["인버티드 로우", "등", "등", "이두,후면 어깨", "다관절", "맨몸", "맨몸 스미스 바벨"], ["시티드 케이블로우", "등", "등", "이두,후면 어깨", "다관절", "케이블", "케이블 로우"], ["시티드 로우 머신", "등", "등", "이두,후면 어깨", "다관절", "머신", "머신 해머스트렝스 로우 체스트서포티드"], ["T바 로우", "등", "등", "이두,후면 어깨,승모", "다관절", "머신", "머신 바벨 티바로우 해머스트렝스 로우"], ["케이블 로우", "등", "등", "이두,후면 어깨", "다관절", "케이블", "케이블 로우"], ["원암 케이블 로우", "등", "등", "이두,후면 어깨", "다관절", "케이블", "케이블 원암 로우"], ["케이블 하이로우", "등", "등", "후면 어깨,승모,이두", "다관절", "케이블", "케이블 하이로우"], ["스트레이트 암 풀다운", "등", "등", "삼두", "단관절", "케이블", "케이블 암풀다운 풀오버"], ["머신 풀오버", "등", "등", "가슴,삼두", "단관절", "머신", "머신 풀오버 해머스트렝스"], ["케이블 풀오버", "등", "등", "삼두", "단관절", "케이블", "케이블 풀오버"], ["굿모닝", "등", "햄스트링,둔근", "등", "다관절", "바벨", "바벨 굿모닝 프리웨이트"], ["슈러그", "등", "승모", "전완", "단관절", "덤벨", "덤벨 승모근"], ["바벨 슈러그", "등", "승모", "전완", "단관절", "바벨", "바벨 승모근"], ["스미스 슈러그", "등", "승모", "전완", "단관절", "스미스", "스미스 스미스머신 머신 승모근"], ["머신 슈러그", "등", "승모", "전완", "단관절", "머신", "머신 해머스트렝스 승모근"], ["오버헤드프레스", "어깨", "전면 어깨", "측면 어깨,삼두,승모", "다관절", "바벨", "바벨 밀리터리프레스 프리웨이트 전면어깨"], ["비하인드 넥 프레스", "어깨", "측면 어깨,전면 어깨", "삼두,승모", "다관절", "바벨", "바벨 비하인드넥 스미스"], ["스미스 숄더프레스", "어깨", "전면 어깨", "측면 어깨,삼두", "다관절", "스미스", "스미스 스미스머신 머신 전면어깨"], ["덤벨 숄더프레스", "어깨", "전면 어깨", "측면 어깨,삼두", "다관절", "덤벨", "덤벨 프리웨이트 전면어깨"], ["아놀드 프레스", "어깨", "전면 어깨,측면 어깨", "삼두", "다관절", "덤벨", "덤벨 아놀드 프리웨이트"], ["숄더프레스 머신", "어깨", "전면 어깨", "측면 어깨,삼두", "다관절", "머신", "머신 해머스트렝스 플레이트로디드 전면어깨"], ["케이블 숄더프레스", "어깨", "전면 어깨", "측면 어깨,삼두", "다관절", "케이블", "케이블 전면어깨"], ["사이드 레터럴 레이즈", "어깨", "측면 어깨", "승모", "단관절", "덤벨", "덤벨 사레레 측면어깨 프리웨이트"], ["케이블 레터럴 레이즈", "어깨", "측면 어깨", "승모", "단관절", "케이블", "케이블 사레레 측면어깨"], ["머신 레터럴 레이즈", "어깨", "측면 어깨", "승모", "단관절", "머신", "머신 사레레 측면어깨"], ["인클라인 레터럴 레이즈", "어깨", "측면 어깨", "", "단관절", "덤벨", "덤벨 인클라인 사레레 측면어깨"], ["덤벨 프론트 레이즈", "어깨", "전면 어깨", "", "단관절", "덤벨", "덤벨 프론트레이즈 전면어깨"], ["케이블 프론트 레이즈", "어깨", "전면 어깨", "", "단관절", "케이블", "케이블 프론트레이즈 전면어깨"], ["바벨 프론트 레이즈", "어깨", "전면 어깨", "", "단관절", "바벨", "바벨 프론트레이즈 전면어깨 플레이트"], ["플레이트 프론트 레이즈", "어깨", "전면 어깨", "", "단관절", "바벨", "바벨 플레이트 프론트레이즈 전면어깨"], ["바벨 업라이트 로우", "어깨", "측면 어깨,승모", "이두,전면 어깨", "다관절", "바벨", "바벨 업라이트로우 이지바"], ["케이블 업라이트 로우", "어깨", "측면 어깨,승모", "이두,전면 어깨", "다관절", "케이블", "케이블 업라이트로우 로프"], ["리어 델트 플라이", "어깨", "후면 어깨", "승모", "단관절", "머신", "머신 리버스펙덱 후면어깨"], ["덤벨 리어 델트 플라이", "어깨", "후면 어깨", "승모", "단관절", "덤벨", "덤벨 후면어깨 벤트오버"], ["케이블 리어 델트 플라이", "어깨", "후면 어깨", "승모", "단관절", "케이블", "케이블 후면어깨 리버스플라이"], ["리버스 펙덱", "어깨", "후면 어깨", "승모", "단관절", "머신", "머신 리버스펙덱 후면어깨"], ["페이스풀", "어깨", "후면 어깨", "승모", "단관절", "케이블", "케이블 후면어깨 로프"], ["Y레이즈", "어깨", "측면 어깨,후면 어깨", "승모", "단관절", "덤벨", "덤벨 케이블 Y레이즈 승모하부"], ["케이블 Y레이즈", "어깨", "측면 어깨,후면 어깨", "승모", "단관절", "케이블", "케이블 Y레이즈"], ["바벨컬", "팔", "이두", "전완", "단관절", "바벨", "바벨 프리웨이트"], ["EZ바 컬", "팔", "이두", "전완", "단관절", "바벨", "바벨 이지바 EZ바"], ["덤벨 컬", "팔", "이두", "전완", "단관절", "덤벨", "덤벨 프리웨이트 이두컬"], ["인클라인 덤벨 컬", "팔", "이두", "", "단관절", "덤벨", "덤벨 인클라인 이두컬"], ["컨센트레이션 컬", "팔", "이두", "", "단관절", "덤벨", "덤벨 컨센트레이션"], ["해머컬", "팔", "이두", "전완", "단관절", "덤벨", "덤벨 프리웨이트"], ["케이블 해머컬", "팔", "이두", "전완", "단관절", "케이블", "케이블 해머컬 로프"], ["조트만 컬", "팔", "이두", "전완", "단관절", "덤벨", "덤벨 조트만"], ["리버스 컬", "팔", "전완", "이두", "단관절", "바벨", "바벨 이지바 리버스컬"], ["프리처 컬", "팔", "이두", "", "단관절", "바벨", "바벨 이지바 프리처"], ["덤벨 프리처 컬", "팔", "이두", "", "단관절", "덤벨", "덤벨 프리처"], ["머신 프리처 컬", "팔", "이두", "", "단관절", "머신", "머신 프리처 해머스트렝스"], ["케이블 컬", "팔", "이두", "전완", "단관절", "케이블", "케이블 이두컬 스트레이트바"], ["베이시안 케이블 컬", "팔", "이두", "", "단관절", "케이블", "케이블 베이시안 이두컬"], ["머신 컬", "팔", "이두", "", "단관절", "머신", "머신 암컬 해머스트렝스"], ["스파이더 컬", "팔", "이두", "", "단관절", "덤벨", "덤벨 바벨 스파이더"], ["케이블 푸시다운", "팔", "삼두", "", "단관절", "케이블", "케이블 트라이셉스 로프"], ["케이블 오버헤드 익스텐션", "팔", "삼두", "", "단관절", "케이블", "케이블 트라이셉스 오버헤드 로프"], ["라잉 트라이셉스 익스텐션", "팔", "삼두", "", "단관절", "바벨", "바벨 이지바 스컬크러셔"], ["스컬 크러셔", "팔", "삼두", "", "단관절", "바벨", "바벨 이지바 스컬크러셔"], ["덤벨 스컬 크러셔", "팔", "삼두", "", "단관절", "덤벨", "덤벨 스컬크러셔"], ["오버헤드 덤벨 익스텐션", "팔", "삼두", "", "단관절", "덤벨", "덤벨 오버헤드 트라이셉스"], ["덤벨 킥백", "팔", "삼두", "", "단관절", "덤벨", "덤벨 킥백 트라이셉스"], ["트라이셉스 케이블 킥백", "팔", "삼두", "", "단관절", "케이블", "케이블 킥백 트라이셉스"], ["머신 트라이셉스 익스텐션", "팔", "삼두", "", "단관절", "머신", "머신 트라이셉스 해머스트렝스"], ["클로즈그립 벤치프레스", "팔", "삼두", "가슴,전면 어깨", "다관절", "바벨", "바벨 클로즈그립 스미스"], ["스미스 클로즈그립 프레스", "팔", "삼두", "가슴,전면 어깨", "다관절", "스미스", "스미스 스미스머신 머신 클로즈그립"], ["벤치 딥스", "팔", "삼두", "가슴,전면 어깨", "다관절", "맨몸", "맨몸 벤치딥스"], ["어시스트 딥스 머신", "팔", "삼두", "가슴,전면 어깨", "다관절", "머신", "머신 어시스트 딥스"], ["리스트컬", "팔", "전완", "", "단관절", "바벨", "바벨 덤벨 케이블"], ["덤벨 리스트컬", "팔", "전완", "", "단관절", "덤벨", "덤벨 리스트컬"], ["리스트 익스텐션", "팔", "전완", "", "단관절", "바벨", "바벨 덤벨 리버스리스트컬"], ["케이블 리스트컬", "팔", "전완", "", "단관절", "케이블", "케이블 리스트컬"], ["크런치", "복근", "복근", "", "단관절", "맨몸", "맨몸"], ["케이블 크런치", "복근", "복근", "", "단관절", "케이블", "케이블 로프"], ["앱도미널 머신", "복근", "복근", "", "단관절", "머신", "머신 복근머신 크런치머신"], ["레그레이즈", "복근", "복근", "", "단관절", "맨몸", "맨몸"], ["행잉 레그레이즈", "복근", "복근", "전완", "단관절", "맨몸", "맨몸 행잉 철봉"], ["행잉 니레이즈", "복근", "복근", "전완", "단관절", "맨몸", "맨몸 행잉 니레이즈 철봉"], ["캡틴체어 레그레이즈", "복근", "복근", "", "단관절", "머신", "머신 캡틴체어 레그레이즈"], ["플랭크", "복근", "복근", "", "단관절", "맨몸", "맨몸 코어"], ["사이드 플랭크", "복근", "복근", "", "단관절", "맨몸", "맨몸 코어 옆구리"], ["러시안 트위스트", "복근", "복근", "", "단관절", "맨몸", "맨몸 덤벨 메디신볼 옆구리"], ["사이드 밴드", "복근", "복근", "", "단관절", "덤벨", "덤벨 사이드밴드 옆구리"], ["케이블 우드초프", "복근", "복근", "", "단관절", "케이블", "케이블 우드초프 옆구리"], ["데드버그", "복근", "복근", "", "단관절", "맨몸", "맨몸 코어"], ["마운틴 클라이머", "복근", "복근", "전면 어깨", "다관절", "맨몸", "맨몸 코어"], ["앱 휠 롤아웃", "복근", "복근", "등,전면 어깨", "다관절", "맨몸", "맨몸 앱휠 롤아웃 코어"], ["토 터치 크런치", "복근", "복근", "", "단관절", "맨몸", "맨몸 크런치"], ["디클라인 싯업", "복근", "복근", "", "단관절", "맨몸", "맨몸 싯업 디클라인"], ["케이블 사이드 밴드", "복근", "복근", "", "단관절", "케이블", "케이블 사이드밴드 옆구리"], ["스쿼트", "하체", "대퇴사두,둔근", "햄스트링,종아리", "다관절", "바벨", "바벨 프리웨이트 백스쿼트"], ["프론트 스쿼트", "하체", "대퇴사두", "둔근,복근", "다관절", "바벨", "바벨 프론트스쿼트 프리웨이트"], ["고블릿 스쿼트", "하체", "대퇴사두,둔근", "햄스트링", "다관절", "덤벨", "덤벨 케틀벨 고블릿"], ["스미스 스쿼트", "하체", "대퇴사두,둔근", "햄스트링", "다관절", "스미스", "스미스 스미스머신 머신 스쿼트"], ["핵스쿼트 머신", "하체", "대퇴사두", "둔근", "다관절", "머신", "머신 해머스트렝스 스쿼트 핵스쿼트"], ["펜듈럼 스쿼트 머신", "하체", "대퇴사두", "둔근", "다관절", "머신", "머신 펜듈럼 스쿼트"], ["V스쿼트 머신", "하체", "대퇴사두,둔근", "햄스트링", "다관절", "머신", "머신 브이스쿼트 해머스트렝스"], ["벨트 스쿼트 머신", "하체", "대퇴사두,둔근", "햄스트링", "다관절", "머신", "머신 벨트스쿼트"], ["시시 스쿼트", "하체", "대퇴사두", "", "단관절", "맨몸", "맨몸 시시스쿼트"], ["레그프레스", "하체", "대퇴사두,둔근", "햄스트링,종아리", "다관절", "머신", "머신 레그프레스 머신 해머스트렝스 파워레그프레스"], ["덤벨 런지", "하체", "대퇴사두,둔근", "햄스트링,종아리", "다관절", "덤벨", "덤벨 런지"], ["바벨 런지", "하체", "대퇴사두,둔근", "햄스트링,종아리", "다관절", "바벨", "바벨 런지"], ["워킹 런지", "하체", "대퇴사두,둔근", "햄스트링,종아리", "다관절", "덤벨", "덤벨 바벨 맨몸 워킹런지"], ["리버스 런지", "하체", "둔근,대퇴사두", "햄스트링", "다관절", "덤벨", "덤벨 바벨 맨몸 리버스런지"], ["불가리안 스플릿 스쿼트", "하체", "대퇴사두,둔근", "햄스트링", "다관절", "덤벨", "덤벨 불가리안 스플릿스쿼트 맨몸"], ["스텝업", "하체", "대퇴사두,둔근", "햄스트링,종아리", "다관절", "덤벨", "덤벨 맨몸 스텝업 박스"], ["레그 익스텐션", "하체", "대퇴사두", "", "단관절", "머신", "머신"], ["힙 어덕션 머신", "하체", "대퇴사두", "", "단관절", "머신", "머신 내전근 이너타이 허벅지안쪽"], ["레그컬", "하체", "햄스트링", "종아리", "단관절", "머신", "머신 레그컬"], ["라잉 레그컬", "하체", "햄스트링", "종아리", "단관절", "머신", "머신 라잉레그컬"], ["시티드 레그컬", "하체", "햄스트링", "종아리", "단관절", "머신", "머신 시티드레그컬"], ["스탠딩 레그컬 머신", "하체", "햄스트링", "종아리", "단관절", "머신", "머신 스탠딩레그컬"], ["노르딕 컬", "하체", "햄스트링", "둔근,종아리", "단관절", "맨몸", "맨몸 노르딕컬 노르딕햄스트링"], ["루마니안 데드리프트", "하체", "햄스트링,둔근", "등,전완", "다관절", "바벨", "바벨 프리웨이트 루마니안"], ["덤벨 루마니안 데드리프트", "하체", "햄스트링,둔근", "등,전완", "다관절", "덤벨", "덤벨 루마니안"], ["스미스 루마니안 데드리프트", "하체", "햄스트링,둔근", "등", "다관절", "스미스", "스미스 스미스머신 머신 루마니안"], ["스티프 레그 데드리프트", "하체", "햄스트링,둔근", "등,전완", "다관절", "바벨", "바벨 스티프레그 덤벨"], ["힙쓰러스트", "하체", "둔근", "햄스트링,대퇴사두", "다관절", "바벨", "바벨 글루트"], ["머신 힙쓰러스트", "하체", "둔근", "햄스트링", "다관절", "머신", "머신 힙쓰러스트 글루트 해머스트렝스"], ["스미스 힙쓰러스트", "하체", "둔근", "햄스트링", "다관절", "스미스", "스미스 스미스머신 머신 힙쓰러스트"], ["글루트 브릿지", "하체", "둔근", "햄스트링", "다관절", "맨몸", "맨몸 바벨 글루트브릿지 힙브릿지"], ["힙 어브덕션 머신", "하체", "둔근", "", "단관절", "머신", "머신 중둔근 외전 아우터타이"], ["케이블 힙 어브덕션", "하체", "둔근", "", "단관절", "케이블", "케이블 중둔근 외전"], ["글루트 킥백 머신", "하체", "둔근", "햄스트링", "단관절", "머신", "머신 글루트 힙킥백 해머스트렝스"], ["케이블 킥백", "하체", "둔근", "햄스트링", "단관절", "케이블", "케이블 글루트 힙킥백"], ["덩키 킥", "하체", "둔근", "햄스트링", "단관절", "맨몸", "맨몸 덩키킥 글루트"], ["백 익스텐션", "하체", "둔근,햄스트링", "등", "다관절", "머신", "머신 맨몸 하이퍼익스텐션 기립근"], ["케이블 풀스루", "하체", "둔근,햄스트링", "", "다관절", "케이블", "케이블 풀스루 로프 힙힌지"], ["케틀벨 스윙", "하체", "둔근,햄스트링", "등,전완", "다관절", "케틀벨", "케틀벨 스윙"], ["카프레이즈", "하체", "종아리", "", "단관절", "맨몸", "맨몸 카프"], ["시티드 카프레이즈 머신", "하체", "종아리", "", "단관절", "머신", "머신 카프 시티드카프"], ["스탠딩 카프레이즈 머신", "하체", "종아리", "", "단관절", "머신", "머신 카프 스탠딩카프"], ["스미스 카프레이즈", "하체", "종아리", "", "단관절", "스미스", "스미스 스미스머신 머신 카프"], ["레그프레스 카프레이즈", "하체", "종아리", "", "단관절", "머신", "머신 레그프레스 카프"], ["덤벨 카프레이즈", "하체", "종아리", "", "단관절", "덤벨", "덤벨 카프"], ["원레그 카프레이즈", "하체", "종아리", "", "단관절", "맨몸", "맨몸 덤벨 원레그 카프"]];
+
+/* ---------- 공통 ---------- */
+const $v=id=>$(id).value;
+const num=id=>parseFloat($(id).value)||0;
+const settings=()=>{if(!data.settings||typeof data.settings!=="object")data.settings={};return data.settings};
+const argbToCss=c=>"#"+((c>>>0)&0xffffff).toString(16).padStart(6,"0");
+const cssToArgb=h=>{const n=parseInt(h.replace("#",""),16);return (0xff000000|n)|0};
+const dtLocal=ms=>{const d=new Date(ms);return fmtDate(d)+"T"+pad(d.getHours())+":"+pad(d.getMinutes())};
+const COLORS=["#12263f","#ff6b57","#2e7d5b","#7c4dff","#f59e0b","#0288d1","#c2185b","#616161"];
+let workDate=todayStr();
+function ensureArrays(){["events","todos","ddays","diary","workouts","exercise_entries","nutrition","meal_entries","weights","cardio","supplements","supplementIntakes","photos","quickFoods","routines"].forEach(arr);settings()}
+function renderAll(){ensureArrays();renderDash();renderWorkout();renderPhotos();renderDiary();renderStats();renderSettings()}
+
+/* 모달 */
+let modalSave=null;
+function openModal(title,bodyHtml,onSave,extraHtml=""){
+  $("modalTitle").textContent=title;$("modalBody").innerHTML=bodyHtml;
+  $("modalExtra").innerHTML=extraHtml;modalSave=onSave;
+  $("modal").classList.remove("hidden");
+  const f=$("modalBody").querySelector("input,textarea,select");if(f)f.focus();
+}
+function closeModal(){$("modal").classList.add("hidden");modalSave=null}
+$("modalClose").onclick=closeModal;$("modalCancel").onclick=closeModal;
+$("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+$("modalOk").onclick=()=>{if(modalSave&&modalSave()!==false)closeModal()};
+const field=(label,inner)=>`<div><label>${label}</label>${inner}</div>`;
+const colorField=(id,val)=>field("색상",`<input type="color" id="${id}" value="${argbToCss(val??-14540253)}" style="height:38px;padding:3px">`);
+
+/* 오프라인 표시 */
+function netState(){$("offlineBar").classList.toggle("hidden",navigator.onLine);
+  if(navigator.onLine&&data&&pendingSave)save();}
+let pendingSave=false;
+window.addEventListener("online",netState);window.addEventListener("offline",netState);
+
+/* ---------- 홈 ---------- */
 let selDate=todayStr();
 $("sideDate").textContent=new Date().toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"long"});
-function renderAll(){renderDash();renderWorkout();renderDiary();renderStats()}
+function ringSvg(pct,label,sub){
+  const r=34,c=2*Math.PI*r,p=Math.max(0,Math.min(1,pct));
+  return `<div class="ring"><svg width="86" height="86" viewBox="0 0 86 86">
+    <circle cx="43" cy="43" r="${r}" fill="none" stroke="#e6edf5" stroke-width="9"/>
+    <circle cx="43" cy="43" r="${r}" fill="none" stroke="#ff6b57" stroke-width="9" stroke-linecap="round"
+      stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}" transform="rotate(-90 43 43)"/>
+    <text x="43" y="48" text-anchor="middle" font-size="16" font-weight="800" fill="#12263f">${Math.round(p*100)}%</text></svg>
+    <div class="lbl2"><b>${label}</b><br>${sub}</div></div>`;
+}
 function renderDash(){
+  if(!data)return;
   const y=calCursor.getFullYear(),m=calCursor.getMonth();
   $("monthTitle").textContent=y+"년 "+(m+1)+"월";
   const first=new Date(y,m,1),start=new Date(y,m,1-first.getDay());
@@ -306,35 +487,55 @@ function renderDash(){
   for(let w=0;w<6;w++){html+="<tr>";
     for(let d=0;d<7;d++){const cur=new Date(start);cur.setDate(start.getDate()+w*7+d);
       const ds=fmtDate(cur),inM=cur.getMonth()===m;
+      const rest=arr("workouts").some(x=>x.date===ds&&x.isRestDay);
       html+=`<td data-date="${ds}" class="${ds===todayStr()?"today":""} ${ds===selDate?"sel":""}" style="${inM?"":"opacity:.35"}">
-        <span class="d">${cur.getDate()}</span>
-        ${eventsOn(ds).slice(0,3).map(e=>`<span class="ev">${esc(e.title)}</span>`).join("")}
+        <span class="d">${cur.getDate()}</span>${rest?' <span class="muted">휴일</span>':""}
+        ${eventsOn(ds).slice(0,3).map(e=>`<span class="ev" style="border-left:4px solid ${argbToCss(e.colorArgb)}">${esc(e.title)}</span>`).join("")}
         ${todosOn(ds).slice(0,2).map(t=>`<span class="ev todo ${t.isCompleted?"done":""}">${esc(t.title)}</span>`).join("")}
       </td>`;}
     html+="</tr>";}
   $("calBody").innerHTML=html;
   document.querySelectorAll("#calBody td").forEach(td=>td.onclick=()=>{selDate=td.dataset.date;renderDash()});
+  document.querySelectorAll("#calBody td").forEach(td=>td.ondblclick=()=>openEventEditor(null,td.dataset.date));
 
   const t=todayStr(),isToday=selDate===t;
   $("selTitle").textContent=(isToday?"오늘":selDate)+" 일정";
   const evs=eventsOn(selDate);
-  $("selEvents").innerHTML=evs.length?evs.map(e=>
-    `<li><span class="pill navy">${e.isAllDay?"종일":timeStr(e.startTimeMillis)}</span><span>${esc(e.title)}</span></li>`).join("")
+  $("selEvents").innerHTML=evs.length?evs.map(e=>{
+    const i=data.events.indexOf(e);
+    return `<li><span class="colorDot" style="background:${argbToCss(e.colorArgb)}"></span>
+    <span class="pill navy">${e.isAllDay?"종일":timeStr(e.startTimeMillis)}</span>
+    <span class="grow"><b>${esc(e.title)}</b>${e.location?`<br><span class="muted">📍 ${esc(e.location)}</span>`:""}${e.url?`<br><a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.url)}</a>`:""}</span>
+    <button class="iconbtn" data-ev-edit="${i}">편집</button></li>`}).join("")
     :'<li class="muted">일정이 없습니다</li>';
+  document.querySelectorAll("[data-ev-edit]").forEach(b=>b.onclick=()=>openEventEditor(+b.dataset.evEdit));
+
   const tds=todosOn(selDate);
   $("selTodos").innerHTML=tds.length?tds.map(td=>{
       const i=data.todos.indexOf(td);
       return `<li><input type="checkbox" style="width:auto" data-todo="${i}" ${td.isCompleted?"checked":""}>
-      <span class="${td.isCompleted?"done":""}">${esc(td.title)}</span></li>`}).join("")
+      <span class="colorDot" style="background:${argbToCss(td.colorArgb)}"></span>
+      <span class="grow ${td.isCompleted?"done":""}">${esc(td.title)}${td.recurrence?` <span class="pill navy">${td.recurrence==="daily"?"매일":"매주"}</span>`:""}</span>
+      <button class="iconbtn" data-td-edit="${i}">편집</button></li>`}).join("")
     :'<li class="muted">할 일이 없습니다</li>';
   document.querySelectorAll("[data-todo]").forEach(cb=>cb.onchange=()=>{
-    data.todos[+cb.dataset.todo].isCompleted=cb.checked;save();renderDash();});
+    const td=data.todos[+cb.dataset.todo];td.isCompleted=cb.checked;
+    if(cb.checked&&td.recurrence){const n=new Date(td.startDate+"T00:00");
+      n.setDate(n.getDate()+(td.recurrence==="daily"?1:7));
+      const dur=(new Date(td.endDate)-new Date(td.startDate))/86400000;
+      const e2=new Date(n);e2.setDate(e2.getDate()+dur);
+      arr("todos").push({...td,startDate:fmtDate(n),endDate:fmtDate(e2),isCompleted:false});}
+    save();renderDash();});
+  document.querySelectorAll("[data-td-edit]").forEach(b=>b.onclick=()=>openTodoEditor(+b.dataset.tdEdit));
 
-  const ddays=arr("ddays").map(d=>({...d,diff:Math.round((new Date(d.date)-new Date(t))/86400000)}))
-    .sort((a,b)=>Math.abs(a.diff)-Math.abs(b.diff)).slice(0,6);
+  const ddays=arr("ddays").map((d,i)=>({...d,i,diff:Math.round((new Date(d.date)-new Date(t))/86400000)}))
+    .sort((a,b)=>Math.abs(a.diff)-Math.abs(b.diff)).slice(0,8);
   $("ddayList").innerHTML=ddays.length?ddays.map(d=>
-    `<li><span class="pill">${d.diff===0?"D-Day":d.diff>0?"D-"+d.diff:"D+"+(-d.diff)}</span><span>${esc(d.title)}</span><span class="muted">${esc(d.date)}</span></li>`).join("")
+    `<li><span class="pill">${d.diff===0?"D-Day":d.diff>0?"D-"+d.diff:"D+"+(-d.diff)}</span>
+     <span class="grow">${esc(d.title)}</span><span class="muted">${esc(d.date)}</span>
+     <button class="iconbtn" data-dd-edit="${d.i}">편집</button></li>`).join("")
     :'<li class="muted">D-day가 없습니다</li>';
+  document.querySelectorAll("[data-dd-edit]").forEach(b=>b.onclick=()=>openDdayEditor(+b.dataset.ddEdit));
 
   const exs=arr("exercise_entries").filter(e=>e.date===t);
   const vol=exs.reduce((s,e)=>s+volumeOf(e),0);
@@ -344,6 +545,27 @@ function renderDash(){
     <div><div class="big">${vol.toLocaleString()}</div><div class="unit">운동 볼륨 kg · ${exs.length}종목</div></div>
     <div><div class="big">${Math.round(nut.proteinG||0)}<span class="unit"> g</span></div><div class="unit">단백질 · ${Math.round(nut.caloriesKcal||0)} kcal</div></div>
     <div><div class="big">${diary&&diary.content?"작성됨":"미작성"}</div><div class="unit">오늘 일기</div></div>`;
+
+  /* 아침 AI 요약 (데이터에 있을 때만) */
+  const ms=settings().morningSummary||data.morningSummary||settings().aiMorningSummary;
+  $("morningCard").classList.toggle("hidden",!ms);
+  if(ms)$("morningSummary").textContent=typeof ms==="string"?ms:(ms.text||JSON.stringify(ms));
+
+  /* 주간 목표 링 */
+  const now=new Date(),dow=(now.getDay()+6)%7,mon=new Date(now);mon.setDate(now.getDate()-dow);
+  const wFrom=fmtDate(mon);
+  const wDays=new Set(arr("exercise_entries").filter(e=>e.date>=wFrom&&e.date<=t&&volumeOf(e)>0).map(e=>e.date)).size;
+  const wGoal=settings().weeklyWorkoutGoal||4;
+  const pTarget=settings().proteinTargetG||120;
+  const wNuts=arr("nutrition").filter(n=>n.date>=wFrom&&n.date<=t);
+  const pAvg=wNuts.length?wNuts.reduce((s,n)=>s+(n.proteinG||0),0)/wNuts.length:0;
+  const wTodos=arr("todos").filter(x=>x.startDate>=wFrom&&x.startDate<=t);
+  const tdDone=wTodos.filter(x=>x.isCompleted).length;
+  $("weeklyRing").innerHTML=`<div class="rings">
+    ${ringSvg(wDays/wGoal,"운동",wDays+" / "+wGoal+"일")}
+    ${ringSvg(pTarget?pAvg/pTarget:0,"단백질 평균",Math.round(pAvg)+" / "+Math.round(pTarget)+"g")}
+    ${ringSvg(wTodos.length?tdDone/wTodos.length:0,"To-Do",tdDone+" / "+wTodos.length)}
+  </div>`;
 }
 $("addTodo").onclick=addTodo;
 $("newTodo").addEventListener("keydown",e=>{if(e.key==="Enter")addTodo()});
@@ -357,79 +579,579 @@ $("prevMonth").onclick=()=>{calCursor.setMonth(calCursor.getMonth()-1);renderDas
 $("nextMonth").onclick=()=>{calCursor.setMonth(calCursor.getMonth()+1);renderDash()};
 $("goToday").onclick=goToday;
 function goToday(){calCursor=new Date();calCursor.setDate(1);selDate=todayStr();renderDash()}
+$("addEventBtn").onclick=()=>openEventEditor(null,selDate);
+$("addDdayBtn").onclick=()=>openDdayEditor(null);
 
-function renderWorkout(){
-  const t=todayStr(),exs=arr("exercise_entries").filter(e=>e.date===t);
-  const vol=exs.reduce((s,e)=>s+volumeOf(e),0);
-  $("workoutToday").innerHTML=`<div class="big">${vol.toLocaleString()}<span class="unit"> kg</span></div>
-    <ul>${exs.length?exs.map(e=>`<li><span><b>${esc(e.name)}</b><br><span class="muted">${esc(e.setsText)} · ${esc(e.muscleTags)}${e.weightMultiplier===2?" · 양손 ×2":""}</span></span>
-    <span class="pill navy">${volumeOf(e).toLocaleString()}kg</span></li>`).join("")
-    :'<li class="muted">오늘 기록이 없습니다</li>'}</ul>`;
-  const nut=arr("nutrition").find(n=>n.date===t)||{};
-  $("nutritionToday").innerHTML=`<div class="kpi">
-    <div><div class="big">${Math.round(nut.caloriesKcal||0)}</div><div class="unit">kcal</div></div>
-    <div><div class="big">${Math.round(nut.proteinG||0)}<span class="unit"> g</span></div><div class="unit">단백질</div></div>
-    <div><div class="big">${Math.round(nut.carbsG||0)}<span class="unit"> g</span></div><div class="unit">탄수화물</div></div>
-    <div><div class="big">${Math.round(nut.fatG||0)}<span class="unit"> g</span></div><div class="unit">지방</div></div></div>`;
+/* ---------- 일정/투두/D-day 편집 ---------- */
+function openEventEditor(idx,dateStr){
+  const e=idx==null?null:data.events[idx];
+  const base=dateStr||selDate;
+  openModal(e?"일정 편집":"일정 추가",`
+    ${field("제목",`<input id="fTitle" value="${esc(e?e.title:"")}">`)}
+    <div class="frow">
+      ${field("시작",`<input id="fStart" type="datetime-local" value="${e?dtLocal(e.startTimeMillis):base+"T09:00"}">`)}
+      ${field("종료",`<input id="fEnd" type="datetime-local" value="${e?dtLocal(e.endTimeMillis):base+"T10:00"}">`)}
+    </div>
+    <div class="frow">
+      ${field("종일",`<select id="fAllDay"><option value="0" ${e&&e.isAllDay?"":"selected"}>아니오</option><option value="1" ${e&&e.isAllDay?"selected":""}>예</option></select>`)}
+      ${colorField("fColor",e?e.colorArgb:undefined)}
+    </div>
+    <div class="frow">
+      ${field("장소",`<input id="fLoc" value="${esc(e?e.location||"":"")}">`)}
+      ${field("링크 URL",`<input id="fUrl" value="${esc(e?e.url||"":"")}" placeholder="https://">`)}
+    </div>
+    <div class="frow">
+      ${field("알림 (분 전, -1 없음)",`<input id="fRemind" type="number" value="${e?e.reminderMinutes??-1:-1}">`)}
+      ${field("반복 규칙 (RRULE 텍스트)",`<input id="fRecur" value="${esc(e?e.recurrenceRule||"":"")}" placeholder="FREQ=WEEKLY">`)}
+    </div>
+    ${field("설명",`<textarea id="fDesc">${esc(e?e.description||"":"")}</textarea>`)}
+  `,()=>{
+    const title=$v("fTitle").trim();if(!title){alert("제목을 입력하세요.");return false}
+    const allDay=$v("fAllDay")==="1";
+    let start=new Date($v("fStart")).getTime(),end=new Date($v("fEnd")).getTime();
+    if(isNaN(start)||isNaN(end)){alert("날짜를 확인하세요.");return false}
+    if(allDay){const d=new Date($v("fStart").slice(0,10)+"T00:00");start=d.getTime();
+      const d2=new Date($v("fEnd").slice(0,10)+"T00:00");end=Math.max(d2.getTime(),start+86400000);}
+    if(end<=start)end=start+3600000;
+    const obj={googleEventId:e?e.googleEventId??null:null,title,
+      description:$v("fDesc")||null,startTimeMillis:start,endTimeMillis:end,isAllDay:allDay,
+      colorArgb:cssToArgb($v("fColor")),emoji:e?e.emoji??null:null,
+      tags:e?e.tags||"":"",tagsCustomized:e?!!e.tagsCustomized:true,
+      reminderMinutes:parseInt($v("fRemind"))??-1,
+      recurrenceRule:$v("fRecur").trim()||null,
+      location:$v("fLoc").trim()||null,url:$v("fUrl").trim()||null};
+    if(e)data.events[idx]={...e,...obj};else arr("events").push(obj);
+    save();renderDash();
+  },e?`<button class="btn ghost sm" id="fConvert">To-Do로 변환</button>
+       <button class="btn danger sm" id="fDelete">삭제</button>`:"");
+  if(e){
+    $("fDelete").onclick=()=>{if(confirm("일정을 삭제할까요? (동기화 병합으로 되살아날 수 있습니다)")){
+      data.events.splice(idx,1);save();closeModal();renderDash();}};
+    $("fConvert").onclick=()=>{
+      arr("todos").push({title:e.title,startDate:fmtDate(new Date(e.startTimeMillis)),
+        endDate:fmtDate(new Date(e.endTimeMillis-(e.isAllDay?86400000:0))),
+        isCompleted:false,colorArgb:e.colorArgb,emoji:e.emoji??null,tags:e.tags||"",
+        tagsCustomized:!!e.tagsCustomized,recurrence:null});
+      data.events.splice(idx,1);save();closeModal();renderDash();};
+  }
 }
-$("exAdd").onclick=()=>{
-  const name=$("exName").value.trim(),sets=$("exSets").value.trim();
-  if(!name||!sets){alert("종목 이름과 세트를 입력하세요.");return}
-  const pri=$("exPrimary").value.trim(),sec=$("exSecondary").value.trim();
-  const now=Date.now();
-  arr("exercise_entries").push({date:todayStr(),name,
-    muscleTags:sec?pri+"|"+sec:pri,setsText:sets,createdAt:now,updatedAt:now,
-    groupId:null,groupType:null,weightMultiplier:$("exBoth").checked?2:1,
-    jointType:$("exJoint").value});
-  $("exName").value=$("exSets").value="";
-  save();renderWorkout();renderDash();
+function openTodoEditor(idx){
+  const t=idx==null?null:data.todos[idx];
+  openModal(t?"To-Do 편집":"To-Do 추가",`
+    ${field("제목",`<input id="fTitle" value="${esc(t?t.title:"")}">`)}
+    <div class="frow">
+      ${field("시작일",`<input id="fStart" type="date" value="${t?t.startDate:selDate}">`)}
+      ${field("종료일",`<input id="fEnd" type="date" value="${t?t.endDate:selDate}">`)}
+    </div>
+    <div class="frow">
+      ${colorField("fColor",t?t.colorArgb:undefined)}
+      ${field("반복",`<select id="fRecur"><option value="">없음</option>
+        <option value="daily" ${t&&t.recurrence==="daily"?"selected":""}>매일</option>
+        <option value="weekly" ${t&&t.recurrence==="weekly"?"selected":""}>매주</option></select>`)}
+    </div>
+    <label><input type="checkbox" id="fDone" style="width:auto" ${t&&t.isCompleted?"checked":""}> 완료</label>
+  `,()=>{
+    const title=$v("fTitle").trim();if(!title){alert("제목을 입력하세요.");return false}
+    const obj={title,startDate:$v("fStart")||selDate,endDate:$v("fEnd")||$v("fStart")||selDate,
+      isCompleted:$("fDone").checked,colorArgb:cssToArgb($v("fColor")),
+      emoji:t?t.emoji??null:null,tags:t?t.tags||"":"",tagsCustomized:true,
+      recurrence:$v("fRecur")||null};
+    if(obj.endDate<obj.startDate)obj.endDate=obj.startDate;
+    if(t)data.todos[idx]={...t,...obj};else arr("todos").push(obj);
+    save();renderDash();
+  },t?`<button class="btn ghost sm" id="fConvert">일정으로 변환</button>
+       <button class="btn danger sm" id="fDelete">삭제</button>`:"");
+  if(t){
+    $("fDelete").onclick=()=>{if(confirm("To-Do를 삭제할까요? (동기화 병합으로 되살아날 수 있습니다)")){
+      data.todos.splice(idx,1);save();closeModal();renderDash();}};
+    $("fConvert").onclick=()=>{
+      const s=new Date(t.startDate+"T09:00").getTime();
+      arr("events").push({googleEventId:null,title:t.title,description:null,
+        startTimeMillis:s,endTimeMillis:s+3600000,isAllDay:false,colorArgb:t.colorArgb,
+        emoji:t.emoji??null,tags:t.tags||"",tagsCustomized:!!t.tagsCustomized,
+        reminderMinutes:-1,recurrenceRule:null,location:null,url:null});
+      data.todos.splice(idx,1);save();closeModal();renderDash();};
+  }
+}
+function openDdayEditor(idx){
+  const d=idx==null?null:data.ddays[idx];
+  openModal(d?"D-day 편집":"D-day 추가",`
+    ${field("제목",`<input id="fTitle" value="${esc(d?d.title:"")}" placeholder="예: 시험, 여행, 기념일">`)}
+    ${field("날짜",`<input id="fDate" type="date" value="${d?d.date:selDate}">`)}
+  `,()=>{
+    const title=$v("fTitle").trim();if(!title||!$v("fDate")){alert("제목과 날짜를 입력하세요.");return false}
+    const obj={title,date:$v("fDate"),createdAt:d?d.createdAt:Date.now()};
+    if(d)data.ddays[idx]={...d,...obj};else arr("ddays").push(obj);
+    save();renderDash();
+  },d?`<button class="btn danger sm" id="fDelete">삭제</button>`:"");
+  if(d)$("fDelete").onclick=()=>{if(confirm("D-day를 삭제할까요?")){
+    data.ddays.splice(idx,1);save();closeModal();renderDash();}};
+}
+
+/* ---------- 운동 ---------- */
+$("workDate").value=workDate;
+$("workDate").onchange=()=>{workDate=$("workDate").value||todayStr();renderWorkout()};
+$("workTodayBtn").onclick=()=>{workDate=todayStr();$("workDate").value=workDate;renderWorkout()};
+$("restDay").onchange=()=>{
+  let w=arr("workouts").find(x=>x.date===workDate);
+  if(!w){w={date:workDate,partsMask:0,isRestDay:false,updatedAt:0};data.workouts.push(w);}
+  w.isRestDay=$("restDay").checked;w.updatedAt=Date.now();save();renderDash();
 };
-$("nutAdd").onclick=()=>{
-  const p=parseFloat($("nutProtein").value)||0,k=parseFloat($("nutKcal").value)||0;
-  if(!p&&!k)return;
-  const t=todayStr();let nut=arr("nutrition").find(n=>n.date===t);
-  if(!nut){nut={date:t,proteinG:0,creatineG:0,caloriesKcal:0,carbsG:0,fatG:0,updatedAt:0};
-    data.nutrition.push(nut);}
-  nut.proteinG=(nut.proteinG||0)+p;nut.caloriesKcal=(nut.caloriesKcal||0)+k;
-  nut.updatedAt=Date.now();
-  $("nutProtein").value=$("nutKcal").value="";
-  save();renderWorkout();renderDash();
+function exRow(e){
+  const i=data.exercise_entries.indexOf(e);
+  return `<li><span class="grow"><b>${esc(e.name)}</b>
+    <span class="pill navy">${esc(e.jointType||"다관절")}</span>${e.weightMultiplier===2?' <span class="pill">양손 ×2</span>':""}
+    <br><span class="muted">${esc(e.setsText)} · ${esc(e.muscleTags)}</span></span>
+    <span class="pill navy">${volumeOf(e).toLocaleString()}kg</span>
+    <button class="iconbtn" data-ex-hist="${esc(e.name)}">기록</button>
+    <button class="iconbtn" data-ex-edit="${i}">편집</button></li>`;
+}
+function renderWorkout(){
+  if(!data)return;
+  $("workDateLabel").textContent=workDate===todayStr()?"오늘":workDate;
+  const w=arr("workouts").find(x=>x.date===workDate);
+  $("restDay").checked=!!(w&&w.isRestDay);
+  const exs=arr("exercise_entries").filter(e=>e.date===workDate);
+  const vol=exs.reduce((s,e)=>s+volumeOf(e),0);
+  const groups={},singles=[];
+  exs.forEach(e=>{if(e.groupId){(groups[e.groupId]=groups[e.groupId]||[]).push(e)}else singles.push(e)});
+  let html=`<div class="big">${vol.toLocaleString()}<span class="unit"> kg · ${exs.length}종목</span></div>`;
+  if(w&&w.isRestDay)html+='<p><span class="pill">휴일</span></p>';
+  html+="<ul>"+singles.map(exRow).join("")+"</ul>";
+  Object.values(groups).forEach(g=>{
+    const gv=g.reduce((s,e)=>s+volumeOf(e),0);
+    html+=`<div class="groupbox"><b>${esc(g[0].groupType||"슈퍼세트")}</b>
+      <span class="muted">합계 ${gv.toLocaleString()}kg</span><ul>${g.map(exRow).join("")}</ul></div>`;});
+  if(!exs.length)html+='<p class="muted">기록이 없습니다. 카탈로그에서 종목을 눌러 추가하세요.</p>';
+  $("workoutToday").innerHTML=html;
+  document.querySelectorAll("[data-ex-edit]").forEach(b=>b.onclick=()=>openExerciseEditor(+b.dataset.exEdit));
+  document.querySelectorAll("[data-ex-hist]").forEach(b=>b.onclick=()=>showExerciseHistory(b.dataset.exHist));
+
+  const card=arr("cardio").filter(c=>c.date===workDate);
+  const CT={RUNNING:"🏃 러닝",WALKING:"🚶 걷기",CYCLING:"🚴 사이클",SWIMMING:"🏊 수영",OTHER:"⏱ 기타"};
+  $("cardioList").innerHTML=card.length?"<ul>"+card.map(c=>{
+    const i=data.cardio.indexOf(c);
+    return `<li><span class="grow">${CT[c.type]||esc(c.type)} · ${c.minutes}분${c.distanceKm?` · ${c.distanceKm}km`:""}</span>
+    <button class="iconbtn" data-cardio-edit="${i}">편집</button></li>`}).join("")+"</ul>"
+    :'<p class="muted">유산소 기록이 없습니다</p>';
+  document.querySelectorAll("[data-cardio-edit]").forEach(b=>b.onclick=()=>openCardioEditor(+b.dataset.cardioEdit));
+
+  const routines=arr("routines");
+  $("routineList").innerHTML=routines.length?"<ul>"+routines.map((r,i)=>
+    `<li><span class="grow"><b>${esc(r.name)}</b> <span class="muted">${(r.exercises||[]).length}종목</span></span>
+     <button class="btn ghost sm" data-routine-load="${i}">불러오기</button>
+     <button class="iconbtn" data-routine-del="${i}">삭제</button></li>`).join("")+"</ul>"
+    :'<p class="muted">루틴이 없습니다 (앱에서 만든 루틴이 여기 표시됩니다)</p>';
+  document.querySelectorAll("[data-routine-load]").forEach(b=>b.onclick=()=>{
+    const r=routines[+b.dataset.routineLoad],now=Date.now();
+    (r.exercises||[]).forEach((ex,k)=>arr("exercise_entries").push({
+      date:workDate,name:ex.name,muscleTags:ex.muscleTags||"",setsText:ex.setsText||"",
+      createdAt:now+k,updatedAt:now,groupId:ex.groupId||null,groupType:ex.groupType||null,
+      weightMultiplier:ex.weightMultiplier||1,jointType:ex.jointType||"다관절"}));
+    save();renderWorkout();renderDash();});
+  document.querySelectorAll("[data-routine-del]").forEach(b=>b.onclick=()=>{
+    if(confirm("루틴을 삭제할까요?")){data.routines.splice(+b.dataset.routineDel,1);save();renderWorkout();}});
+
+  renderNutrition();renderCatalog();
+}
+$("addExBtn").onclick=()=>openExerciseEditor(null);
+$("addCardioBtn").onclick=()=>openCardioEditor(null);
+function openExerciseEditor(idx,preset){
+  const e=idx==null?null:data.exercise_entries[idx];
+  const pri=e?String(e.muscleTags||"").split("|")[0]:(preset?preset[2]:"");
+  const sec=e?(String(e.muscleTags||"").split("|")[1]||""):(preset?preset[3]:"");
+  openModal(e?"운동 편집":"운동 추가",`
+    ${field("종목 이름",`<input id="fName" value="${esc(e?e.name:preset?preset[0]:"")}">`)}
+    <div class="frow">
+      ${field("날짜",`<input id="fDate" type="date" value="${e?e.date:workDate}">`)}
+      ${field("세트 (무게x횟수, 웜업 w)",`<input id="fSets" value="${esc(e?e.setsText:"")}" placeholder="w40x10,60x10,60x8">`)}
+    </div>
+    <div class="frow">
+      ${field("주동근",`<input id="fPri" value="${esc(pri)}" placeholder="가슴">`)}
+      ${field("보조근",`<input id="fSec" value="${esc(sec)}" placeholder="삼두, 전면 어깨">`)}
+    </div>
+    <div class="frow">
+      ${field("관절",`<select id="fJoint"><option ${((e?e.jointType:preset?preset[4]:"다관절")==="다관절")?"selected":""}>다관절</option><option ${((e?e.jointType:preset?preset[4]:"")==="단관절")?"selected":""}>단관절</option></select>`)}
+      ${field("그룹 (슈퍼세트 등)",`<select id="fGroup"><option value="">없음</option>
+        <option value="슈퍼세트" ${e&&e.groupType==="슈퍼세트"?"selected":""}>슈퍼세트</option>
+        <option value="컴파운드 세트" ${e&&e.groupType==="컴파운드 세트"?"selected":""}>컴파운드 세트</option></select>`)}
+    </div>
+    ${field("그룹 ID (같은 값끼리 묶임, 비우면 자동)",`<input id="fGroupId" value="${esc(e?e.groupId||"":"")}">`)}
+    <label><input type="checkbox" id="fBoth" style="width:auto" ${e&&e.weightMultiplier===2||preset&&preset[5]==="덤벨"?"checked":""}> 덤벨 양손 ×2</label>
+  `,()=>{
+    const name=$v("fName").trim(),sets=$v("fSets").trim();
+    if(!name||!sets){alert("종목 이름과 세트를 입력하세요.");return false}
+    const gt=$v("fGroup")||null;
+    const obj={date:$v("fDate")||workDate,name,
+      muscleTags:$v("fSec").trim()?$v("fPri").trim()+"|"+$v("fSec").trim():$v("fPri").trim(),
+      setsText:sets,createdAt:e?e.createdAt:Date.now(),updatedAt:Date.now(),
+      groupId:gt?($v("fGroupId").trim()||(e&&e.groupId)||("g"+Date.now())):null,groupType:gt,
+      weightMultiplier:$("fBoth").checked?2:1,jointType:$v("fJoint")};
+    if(e)data.exercise_entries[idx]={...e,...obj};else arr("exercise_entries").push(obj);
+    save();renderWorkout();renderDash();renderStats();
+  },e?`<button class="btn danger sm" id="fDelete">삭제</button>`:"");
+  if(e)$("fDelete").onclick=()=>{if(confirm("운동 기록을 삭제할까요? (동기화 병합으로 되살아날 수 있습니다)")){
+    data.exercise_entries.splice(idx,1);save();closeModal();renderWorkout();renderDash();renderStats();}};
+}
+function openCardioEditor(idx){
+  const c=idx==null?null:data.cardio[idx];
+  openModal(c?"유산소 편집":"유산소 추가",`
+    <div class="frow">
+      ${field("종류",`<select id="fType">${[["RUNNING","러닝"],["WALKING","걷기"],["CYCLING","사이클"],["SWIMMING","수영"],["OTHER","기타"]]
+        .map(([v,l])=>`<option value="${v}" ${c&&c.type===v?"selected":""}>${l}</option>`).join("")}</select>`)}
+      ${field("날짜",`<input id="fDate" type="date" value="${c?c.date:workDate}">`)}
+    </div>
+    <div class="frow">
+      ${field("시간 (분)",`<input id="fMin" type="number" min="0" value="${c?c.minutes:""}">`)}
+      ${field("거리 (km, 선택)",`<input id="fKm" type="number" step="0.01" min="0" value="${c&&c.distanceKm!=null?c.distanceKm:""}">`)}
+    </div>
+  `,()=>{
+    const obj={date:$v("fDate")||workDate,type:$v("fType"),minutes:parseInt($v("fMin"))||0,
+      distanceKm:$v("fKm")===""?null:parseFloat($v("fKm")),createdAt:c?c.createdAt:Date.now()};
+    if(c)data.cardio[idx]={...c,...obj};else arr("cardio").push(obj);
+    save();renderWorkout();renderStats();
+  },c?`<button class="btn danger sm" id="fDelete">삭제</button>`:"");
+  if(c)$("fDelete").onclick=()=>{if(confirm("유산소 기록을 삭제할까요?")){
+    data.cardio.splice(idx,1);save();closeModal();renderWorkout();renderStats();}};
+}
+function showExerciseHistory(name){
+  const list=arr("exercise_entries").filter(e=>e.name===name).sort((a,b)=>a.date<b.date?1:-1);
+  let maxW=0,maxV=0;
+  list.forEach(e=>{maxV=Math.max(maxV,volumeOf(e));
+    String(e.setsText).split(",").forEach(s=>{const m=s.trim().match(/^([\d.]+)x(\d+)$/);
+      if(m)maxW=Math.max(maxW,parseFloat(m[1]))})});
+  $("exHistoryCard").classList.remove("hidden");
+  $("exHistoryTitle").textContent=name+" 기록 · PR 최대 "+maxW+"kg · 최대 볼륨 "+Math.round(maxV).toLocaleString()+"kg · "+list.length+"회";
+  $("exHistory").innerHTML=list.length?"<ul>"+list.slice(0,30).map(e=>
+    `<li><span class="muted">${e.date}</span><span class="grow">${esc(e.setsText)}</span>
+     <span class="pill navy">${volumeOf(e).toLocaleString()}kg</span></li>`).join("")+"</ul>"
+    :'<p class="muted">기록이 없습니다</p>';
+  $("exHistoryCard").scrollIntoView({behavior:"smooth"});
+}
+function renderCatalog(){
+  const q=($("catalogSearch").value||"").trim().toLowerCase();
+  const jt=$("catalogJoint").value,eq=$("catalogEquip").value;
+  const list=CATALOG.filter(c=>(!jt||c[4]===jt)&&(!eq||c[5]===eq)
+    &&(!q||(c[0]+" "+c[1]+" "+c[2]+" "+c[3]+" "+c[5]+" "+c[6]).toLowerCase().includes(q)));
+  $("catalogCount").textContent="("+list.length+" / "+CATALOG.length+"종목 · 눌러서 추가)";
+  $("catalogList").innerHTML=list.slice(0,200).map(c=>{
+    const i=CATALOG.indexOf(c);
+    return `<div class="cat" data-cat="${i}"><b>${esc(c[0])}</b>
+      <span class="pill navy">${esc(c[5]||c[1])}</span> <span class="pill">${esc(c[4])}</span>
+      <br><span class="muted">주동 ${esc(c[2])}${c[3]?" · 보조 "+esc(c[3]):""}</span></div>`}).join("")
+    ||'<p class="muted">검색 결과가 없습니다</p>';
+  document.querySelectorAll("[data-cat]").forEach(el=>el.onclick=()=>openExerciseEditor(null,CATALOG[+el.dataset.cat]));
+}
+["catalogSearch","catalogJoint","catalogEquip"].forEach(id=>$(id).addEventListener("input",renderCatalog));
+
+
+/* ---------- 영양 ---------- */
+const BUILTIN_FOODS=[["쌀밥","210g 한 공기",315,5.5,46,0.6],["닭가슴살","100g",165,31,0,3.6],
+["계란","1개",70,6,0.6,5],["소고기 등심","100g",250,26,0,15],["돼지고기 목살","100g",240,19,0,16],
+["삼겹살","100g",330,17,0,28],["연어","100g",208,20,0,13],["두부","100g",76,8,1.9,4.8],
+["우유","200ml",130,6.5,9.6,6.6],["그릭요거트","100g",97,9,3.6,5],["프로틴 쉐이크","1스쿱",120,24,3,1.5],
+["바나나","1개",105,1.3,27,0.4],["고구마","100g",86,1.6,20,0.1],["오트밀","40g",154,5.3,27,2.8],
+["아몬드","30g",174,6.4,6.5,15],["참치캔","1캔",180,28,0,8]];
+const SLOTS=["아침","점심","저녁","간식"];
+const defaultSlot=()=>{const h=new Date().getHours();
+  return h>=5&&h<=10?"아침":h>=11&&h<=15?"점심":h>=16&&h<=21?"저녁":"간식"};
+function nutOf(date){let n=arr("nutrition").find(x=>x.date===date);
+  if(!n){n={date,proteinG:0,creatineG:0,caloriesKcal:0,carbsG:0,fatG:0,updatedAt:0};data.nutrition.push(n);}
+  return n}
+function addNutrition(date,kcal,protein,carbs,fat,creatine){
+  const n=nutOf(date);
+  n.caloriesKcal=(n.caloriesKcal||0)+kcal;n.proteinG=(n.proteinG||0)+protein;
+  n.carbsG=(n.carbsG||0)+carbs;n.fatG=(n.fatG||0)+fat;n.creatineG=(n.creatineG||0)+(creatine||0);
+  n.updatedAt=Date.now();
+}
+function addMeal(date,slot,name,kcal,protein,carbs,fat){
+  arr("meal_entries").push({date,slot:SLOTS.includes(slot)?slot:"간식",name:name||"",
+    caloriesKcal:kcal,proteinG:protein,carbsG:carbs,fatG:fat,createdAt:Date.now()});
+  addNutrition(date,kcal,protein,carbs,fat,0);
+}
+function renderNutrition(){
+  const s=settings(),nut=arr("nutrition").find(n=>n.date===workDate)||{};
+  const bar=(label,val,target,unit)=>{
+    const p=target?Math.min(1,(val||0)/target):0;
+    return `<div class="mbar"><span><b>${label}</b></span>
+      <span class="track"><span class="fill" style="width:${p*100}%"></span></span>
+      <span class="muted">${Math.round((val||0)*10)/10}${target?" / "+Math.round(target*10)/10:""}${unit}</span></div>`};
+  $("nutritionToday").innerHTML=
+    bar("칼로리",nut.caloriesKcal,s.calorieTargetKcal,"kcal")+
+    bar("단백질",nut.proteinG,s.proteinTargetG,"g")+
+    bar("탄수화물",nut.carbsG,s.carbsTargetG,"g")+
+    bar("지방",nut.fatG,s.fatTargetG,"g")+
+    (s.creatineEnabled===false?"":bar("크레아틴",nut.creatineG,s.creatineTargetG,"g"));
+  const meals=arr("meal_entries").filter(m=>m.date===workDate);
+  $("mealSlots").innerHTML=SLOTS.map(slot=>{
+    const ms=meals.filter(m=>m.slot===slot);
+    const sum=k=>ms.reduce((a,m)=>a+(m[k]||0),0);
+    return `<div class="slotbox"><b>${slot}</b> <span class="muted">${Math.round(sum("caloriesKcal"))}kcal · 단백질 ${Math.round(sum("proteinG")*10)/10}g · 탄수 ${Math.round(sum("carbsG")*10)/10}g · 지방 ${Math.round(sum("fatG")*10)/10}g</span>
+      ${ms.length?"<ul>"+ms.map(m=>`<li><span class="grow">${esc(m.name||"(이름 없음)")}</span><span class="muted">${Math.round(m.caloriesKcal)}kcal</span></li>`).join("")+"</ul>":""}</div>`;
+  }).join("");
+  const hist=arr("meal_entries").slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,15);
+  $("mealHistory").innerHTML=hist.length?"<ul>"+hist.map(m=>{
+    const i=data.meal_entries.indexOf(m);
+    return `<li><span class="muted">${m.date} ${esc(m.slot)}</span>
+    <span class="grow">${esc(m.name||"(이름 없음)")} <span class="muted">${Math.round(m.caloriesKcal)}kcal · 단 ${Math.round(m.proteinG*10)/10}g</span></span>
+    <button class="iconbtn" data-meal-del="${i}">삭제</button></li>`}).join("")+"</ul>"
+    :'<p class="muted">식사 내역이 없습니다</p>';
+  document.querySelectorAll("[data-meal-del]").forEach(b=>b.onclick=()=>{
+    const m=data.meal_entries[+b.dataset.mealDel];
+    if(!confirm("이 식사 기록을 삭제하고 오늘 총합에서도 뺄까요?"))return;
+    addNutrition(m.date,-(m.caloriesKcal||0),-(m.proteinG||0),-(m.carbsG||0),-(m.fatG||0),0);
+    data.meal_entries.splice(+b.dataset.mealDel,1);save();renderNutrition();renderDash();});
+
+  const userFoods=arr("quickFoods");
+  $("quickFoods").innerHTML=
+    BUILTIN_FOODS.map((f,i)=>`<button class="chip" data-food="${i}">${f[0]} <small>${f[1]} · ${f[2]}kcal · 단 ${f[3]}g</small></button>`).join("")+
+    userFoods.map((f,i)=>`<span class="chip" data-ufood="${i}" title="눌러서 추가">${esc(f.name)} <small>${esc(f.serving||"")} · ${Math.round(f.kcal||0)}kcal · 단 ${f.proteinG||0}g</small>
+      <button class="iconbtn" data-ufood-edit="${i}">편집</button></span>`).join("");
+  document.querySelectorAll("[data-food]").forEach(b=>b.onclick=()=>{
+    const f=BUILTIN_FOODS[+b.dataset.food];
+    addMeal(workDate,defaultSlot(),f[0]+" "+f[1],f[2],f[3],f[4],f[5]);
+    save();renderNutrition();renderDash();});
+  document.querySelectorAll("[data-ufood]").forEach(el=>el.onclick=e=>{
+    if(e.target.dataset.ufoodEdit!==undefined)return;
+    const f=userFoods[+el.dataset.ufood];
+    addMeal(workDate,defaultSlot(),f.name+(f.serving?" "+f.serving:""),f.kcal||0,f.proteinG||0,f.carbsG||0,f.fatG||0);
+    save();renderNutrition();renderDash();});
+  document.querySelectorAll("[data-ufood-edit]").forEach(b=>b.onclick=e=>{
+    e.stopPropagation();openFoodEditor(+b.dataset.ufoodEdit);});
+
+  renderSupplements();renderWeight();
+}
+$("addMealBtn").onclick=()=>openMealEditor();
+function openMealEditor(prefill){
+  openModal("식사 기록 추가",`
+    ${field("음식 이름",`<input id="fName" value="${esc(prefill?prefill.name||"":"")}" placeholder="예: 쌀밥 210g, 닭가슴살">`)}
+    <div class="frow">
+      ${field("시간대",`<select id="fSlot">${SLOTS.map(s=>`<option ${s===(prefill?prefill.slot:defaultSlot())?"selected":""}>${s}</option>`).join("")}</select>`)}
+      ${field("날짜",`<input id="fDate" type="date" value="${workDate}">`)}
+    </div>
+    <div class="frow">
+      ${field("칼로리 kcal",`<input id="fKcal" type="number" step="0.1" value="${prefill?prefill.kcal??"":""}">`)}
+      ${field("단백질 g",`<input id="fProtein" type="number" step="0.1" value="${prefill?prefill.protein??"":""}">`)}
+    </div>
+    <div class="frow">
+      ${field("탄수화물 g",`<input id="fCarbs" type="number" step="0.1" value="${prefill?prefill.carbs??"":""}">`)}
+      ${field("지방 g",`<input id="fFat" type="number" step="0.1" value="${prefill?prefill.fat??"":""}">`)}
+    </div>
+    ${field("크레아틴 g (선택)",`<input id="fCreatine" type="number" step="0.1">`)}
+  `,()=>{
+    addMeal($v("fDate")||workDate,$v("fSlot"),$v("fName").trim(),
+      num("fKcal"),num("fProtein"),num("fCarbs"),num("fFat"));
+    if(num("fCreatine"))addNutrition($v("fDate")||workDate,0,0,0,0,num("fCreatine"));
+    save();renderNutrition();renderDash();
+  });
+}
+$("addFoodBtn").onclick=()=>openFoodEditor(null);
+function openFoodEditor(idx){
+  const f=idx==null?null:data.quickFoods[idx];
+  openModal(f?"내 음식 편집":"내 음식 추가",`
+    ${field("이름",`<input id="fName" value="${esc(f?f.name:"")}">`)}
+    ${field("1인분 양",`<input id="fServing" value="${esc(f?f.serving||"":"")}" placeholder="예: 100g, 1개">`)}
+    <div class="frow">
+      ${field("칼로리 kcal",`<input id="fKcal" type="number" step="0.1" value="${f?f.kcal??"":""}">`)}
+      ${field("단백질 g",`<input id="fProtein" type="number" step="0.1" value="${f?f.proteinG??"":""}">`)}
+    </div>
+    <div class="frow">
+      ${field("탄수화물 g",`<input id="fCarbs" type="number" step="0.1" value="${f?f.carbsG??"":""}">`)}
+      ${field("지방 g",`<input id="fFat" type="number" step="0.1" value="${f?f.fatG??"":""}">`)}
+    </div>
+  `,()=>{
+    const name=$v("fName").trim();if(!name){alert("이름을 입력하세요.");return false}
+    const obj={id:f?f.id:Date.now(),name,serving:$v("fServing").trim(),
+      kcal:num("fKcal"),proteinG:num("fProtein"),carbsG:num("fCarbs"),fatG:num("fFat")};
+    if(f)data.quickFoods[idx]={...f,...obj};else arr("quickFoods").push(obj);
+    save();renderNutrition();
+  },f?`<button class="btn danger sm" id="fDelete">삭제</button>`:"");
+  if(f)$("fDelete").onclick=()=>{if(confirm("내 음식을 삭제할까요?")){
+    data.quickFoods.splice(idx,1);save();closeModal();renderNutrition();}};
+}
+
+/* 영양제 */
+function renderSupplements(){
+  const sups=arr("supplements"),intakes=arr("supplementIntakes");
+  if(settings().supplementsEnabled===false){$("suppList").innerHTML='<p class="muted">설정에서 영양제가 꺼져 있습니다</p>';return}
+  $("suppList").innerHTML=sups.length?"<ul>"+sups.map((s,i)=>{
+    const unit=s.unit==="GRAM"?"g":"개";
+    const intake=intakes.find(x=>x.supplementId===s.id&&x.date===workDate);
+    const amt=intake?intake.amount||0:0,done=amt>=(s.targetAmount||1);
+    return `<li><input type="checkbox" style="width:auto" data-supp="${i}" ${done?"checked":""}>
+    <span class="grow"><b>${esc(s.name)}</b> <span class="muted">목표 ${s.targetAmount}${unit} · 오늘 ${amt}${unit}</span></span>
+    <button class="iconbtn" data-supp-edit="${i}">편집</button></li>`}).join("")+"</ul>"
+    :'<p class="muted">영양제가 없습니다</p>';
+  document.querySelectorAll("[data-supp]").forEach(cb=>cb.onchange=()=>{
+    const s=data.supplements[+cb.dataset.supp];
+    let it=arr("supplementIntakes").find(x=>x.supplementId===s.id&&x.date===workDate);
+    if(!it){it={supplementId:s.id,date:workDate,amount:0};data.supplementIntakes.push(it);}
+    it.amount=cb.checked?(s.targetAmount||1):0;it.updatedAt=Date.now();
+    save();renderSupplements();});
+  document.querySelectorAll("[data-supp-edit]").forEach(b=>b.onclick=()=>openSuppEditor(+b.dataset.suppEdit));
+}
+$("addSuppBtn").onclick=()=>openSuppEditor(null);
+function openSuppEditor(idx){
+  const s=idx==null?null:data.supplements[idx];
+  openModal(s?"영양제 편집":"영양제 추가",`
+    ${field("이름",`<input id="fName" value="${esc(s?s.name:"")}" placeholder="예: 비타민D, 오메가3">`)}
+    <div class="frow">
+      ${field("단위",`<select id="fUnit"><option value="PILL" ${s&&s.unit!=="GRAM"?"selected":""}>개</option>
+        <option value="GRAM" ${s&&s.unit==="GRAM"?"selected":""}>g</option></select>`)}
+      ${field("하루 목표량",`<input id="fTarget" type="number" step="0.1" value="${s?s.targetAmount:1}">`)}
+    </div>
+  `,()=>{
+    const name=$v("fName").trim();if(!name){alert("이름을 입력하세요.");return false}
+    const obj={id:s?s.id:Date.now(),name,unit:$v("fUnit"),
+      targetAmount:num("fTarget")||1,createdAt:s?s.createdAt:Date.now()};
+    if(s)data.supplements[idx]={...s,...obj};else arr("supplements").push(obj);
+    save();renderSupplements();
+  },s?`<button class="btn danger sm" id="fDelete">삭제</button>`:"");
+  if(s)$("fDelete").onclick=()=>{if(confirm("영양제를 삭제할까요?")){
+    data.supplements.splice(idx,1);save();closeModal();renderSupplements();}};
+}
+
+/* 체중 */
+function renderWeight(){
+  const ws=arr("weights").slice().sort((a,b)=>a.date<b.date?1:-1);
+  const cur=ws.find(w=>w.date===workDate),latest=ws[0];
+  const goal=settings().goalWeightKg;
+  $("weightBox").innerHTML=`<div class="kpi">
+    <div><div class="big">${cur?cur.weightKg:(latest?latest.weightKg:"-")}<span class="unit"> kg</span></div>
+    <div class="unit">${cur?workDate:"최근 "+(latest?latest.date:"기록 없음")}</div></div>
+    ${goal?`<div><div class="big">${goal}<span class="unit"> kg</span></div><div class="unit">목표 체중</div></div>`:""}
+  </div>`;
+  $("weightInput").value=cur?cur.weightKg:"";
+}
+$("weightSave").onclick=()=>{
+  const v=parseFloat($("weightInput").value);if(!v)return;
+  let w=arr("weights").find(x=>x.date===workDate);
+  if(!w){w={date:workDate,weightKg:v,updatedAt:0};data.weights.push(w);}
+  w.weightKg=v;w.updatedAt=Date.now();settings().weightKg=v;
+  save();renderWeight();renderStats();
 };
+
+/* ---------- 사진 ---------- */
+let photoCat="",compareMode=false,compareSel=[];
+const CAT_LABEL={WORKOUT:"운동",MEAL:"식단",DIARY:"일기"};
+const photoSrc=p=>p.imageBase64?("data:image/jpeg;base64,"+p.imageBase64):"";
+function photoCard(p){
+  const i=data.photos.indexOf(p);
+  return `<div class="photo" data-photo="${i}">
+    ${photoSrc(p)?`<img src="${photoSrc(p)}" alt="">`:'<div style="height:190px;display:flex;align-items:center;justify-content:center" class="muted">이미지 없음</div>'}
+    <div class="meta"><b>${CAT_LABEL[p.category]||esc(p.category)}</b> · ${esc(p.date)}
+    ${p.aiEvaluation?' · <span class="pill">✦ AI 평가</span>':""}
+    ${compareSel.includes(i)?' · <span class="pill navy">비교 선택됨</span>':""}
+    ${p.memo?`<br>${esc(p.memo)}`:""}</div></div>`;
+}
+function renderPhotos(){
+  if(!data)return;
+  const list=arr("photos").filter(p=>!photoCat||p.category===photoCat)
+    .slice().sort((a,b)=>a.date<b.date?1:-1);
+  $("photoCount").textContent=list.length+"장"+(compareMode?" · 비교할 사진 2장을 선택하세요":"");
+  $("photoGrid").innerHTML=list.length?list.map(photoCard).join("")
+    :'<p class="muted">사진이 없습니다. 앱에서 올린 사진이 동기화되면 여기 표시됩니다.</p>';
+  document.querySelectorAll("[data-photo]").forEach(el=>el.onclick=()=>{
+    const i=+el.dataset.photo;
+    if(compareMode){
+      compareSel=compareSel.includes(i)?compareSel.filter(x=>x!==i):[...compareSel.slice(-1),i];
+      renderPhotos();renderCompare();
+    }else openPhotoViewer(i);
+  });
+}
+document.querySelectorAll("#photoFilter button").forEach(b=>b.onclick=()=>{
+  photoCat=b.dataset.cat;
+  document.querySelectorAll("#photoFilter button").forEach(x=>x.classList.toggle("on",x===b));
+  renderPhotos();});
+$("compareBtn").onclick=()=>{compareMode=!compareMode;compareSel=[];
+  $("compareBtn").textContent=compareMode?"비교 종료":"전후 비교";
+  $("compareBox").classList.toggle("hidden",!compareMode);renderPhotos();renderCompare();};
+function renderCompare(){
+  if(compareSel.length<2){$("compareInner").innerHTML='<p class="muted">사진 2장을 선택하세요.</p>';return}
+  const [a,b]=compareSel.map(i=>data.photos[i]).sort((x,y)=>x.date<y.date?-1:1);
+  $("compareInner").innerHTML=`<div class="compare">
+    ${[a,b].map(p=>`<div>${photoSrc(p)?`<img src="${photoSrc(p)}">`:""}
+      <p class="muted">${esc(p.date)} · ${CAT_LABEL[p.category]||""}${p.memo?" · "+esc(p.memo):""}</p>
+      ${p.aiEvaluation?`<div class="daysummary">✦ ${esc(p.aiEvaluation)}</div>`:""}</div>`).join("")}
+  </div><div class="row" style="margin-top:12px"><span></span>
+  <button class="btn ghost sm" id="compareAiBtn">✦ AI 비교 평가</button></div>`;
+  $("compareAiBtn").onclick=()=>aiPhotoEvaluate([a,b],true);
+}
+function openPhotoViewer(idx){
+  const p=data.photos[idx];
+  $("pvTitle").textContent=(CAT_LABEL[p.category]||p.category)+" 사진 · "+p.date;
+  $("pvBody").innerHTML=`
+    ${photoSrc(p)?`<img src="${photoSrc(p)}" style="width:100%;border-radius:14px">`:'<p class="muted">이미지 데이터가 없습니다</p>'}
+    ${p.memo?`<p>${esc(p.memo)}</p>`:""}
+    ${p.aiEvaluation?`<div class="daysummary"><b>✦ AI 평가</b>${p.aiEvaluatedAt?` <span class="muted">${new Date(p.aiEvaluatedAt).toLocaleString("ko-KR")}</span>`:""}<br>${esc(p.aiEvaluation)}</div>`:'<p class="muted">AI 평가가 없습니다.</p>'}
+    <div class="row" style="margin-top:12px;justify-content:flex-start">
+      <button class="btn ghost sm" id="pvAiBtn">✦ AI 평가 받기</button>
+      <button class="btn ghost sm" id="pvMemoBtn">메모 편집</button>
+    </div>`;
+  $("photoViewer").classList.remove("hidden");
+  $("pvAiBtn").onclick=()=>aiPhotoEvaluate([p],false,()=>openPhotoViewer(idx));
+  $("pvMemoBtn").onclick=()=>{
+    openModal("사진 메모",field("메모",`<textarea id="fMemo">${esc(p.memo||"")}</textarea>`),()=>{
+      p.memo=$v("fMemo")||null;save();renderPhotos();openPhotoViewer(idx);});};
+}
+$("pvClose").onclick=()=>$("photoViewer").classList.add("hidden");
+$("photoViewer").addEventListener("click",e=>{if(e.target.id==="photoViewer")$("photoViewer").classList.add("hidden")});
 
 /* ---------- 일기 ---------- */
+const MOODS=[[1,"😞","매우 나쁨"],[2,"😕","별로"],[3,"😐","보통"],[4,"🙂","좋음"],[5,"😄","최고"]];
+let diaryMood=null;
 $("diaryDate").value=todayStr();
 $("diaryDate").onchange=renderDiary;
+function daySummaryHtml(date){
+  const exs=arr("exercise_entries").filter(e=>e.date===date);
+  const vol=exs.reduce((s,e)=>s+volumeOf(e),0);
+  const nut=arr("nutrition").find(n=>n.date===date)||{};
+  const evs=eventsOn(date),tds=todosOn(date);
+  const w=arr("weights").find(x=>x.date===date);
+  const rest=arr("workouts").some(x=>x.date===date&&x.isRestDay);
+  return `<b>${date} 요약</b> · 운동 ${rest?"휴일":exs.length+"종목 "+vol.toLocaleString()+"kg"}
+    · 단백질 ${Math.round(nut.proteinG||0)}g / ${Math.round(nut.caloriesKcal||0)}kcal
+    ${w?"· 체중 "+w.weightKg+"kg":""}
+    <br>일정 ${evs.length?evs.map(e=>esc(e.title)).join(", "):"없음"}
+    · To-Do ${tds.filter(t=>t.isCompleted).length}/${tds.length} 완료`;
+}
 function renderDiary(){
+  if(!data)return;
   const d=$("diaryDate").value||todayStr();
   const e=arr("diary").find(x=>x.date===d);
   $("diaryText").value=e?e.content||"":"";
+  diaryMood=e?e.mood??null:null;
   $("diaryMeta").textContent=e?"마지막 수정 "+new Date(e.updatedAt).toLocaleString("ko-KR"):"작성된 일기 없음";
+  $("diaryDaySummary").innerHTML=daySummaryHtml(d);
+  $("moodRow").innerHTML=MOODS.map(([v,em,label])=>
+    `<button class="chip ${diaryMood===v?"on":""}" data-mood="${v}">${em} ${label}</button>`).join("");
+  document.querySelectorAll("[data-mood]").forEach(b=>b.onclick=()=>{
+    diaryMood=diaryMood===+b.dataset.mood?null:+b.dataset.mood;renderDiaryMoodOnly();});
+  const photos=arr("photos").filter(p=>p.date===d);
+  $("diaryPhotos").innerHTML=photos.map(photoCard).join("");
+  document.querySelectorAll("#diaryPhotos [data-photo]").forEach(el=>
+    el.onclick=()=>openPhotoViewer(+el.dataset.photo));
+  /* 과거의 오늘 */
+  const dt=new Date(d+"T00:00"),past=[];
+  [[1,"1년 전"],[0,"한 달 전"]].forEach(([y,label])=>{
+    const pd=new Date(dt);if(y)pd.setFullYear(pd.getFullYear()-1);else pd.setMonth(pd.getMonth()-1);
+    const pe=arr("diary").find(x=>x.date===fmtDate(pd)&&x.content);
+    if(pe)past.push({label,date:pe.date,content:pe.content,mood:pe.mood});});
+  $("pastToday").innerHTML=past.map(p=>`<div class="card" style="margin-bottom:18px">
+    <h3>과거의 오늘 · ${p.label} (${p.date})${p.mood?" "+(MOODS.find(m=>m[0]===p.mood)||[])[1]:""}</h3>
+    <div style="white-space:pre-wrap;line-height:1.7">${esc(p.content)}</div></div>`).join("");
+}
+function renderDiaryMoodOnly(){
+  document.querySelectorAll("[data-mood]").forEach(b=>
+    b.classList.toggle("on",diaryMood===+b.dataset.mood));
 }
 $("diarySave").onclick=()=>{
   const d=$("diaryDate").value||todayStr();
   let e=arr("diary").find(x=>x.date===d);
   if(!e){e={date:d,content:"",updatedAt:0,mood:null};data.diary.push(e);}
-  e.content=$("diaryText").value;e.updatedAt=Date.now();
+  e.content=$("diaryText").value;e.mood=diaryMood;e.updatedAt=Date.now();
   save();renderDiary();renderDash();
 };
-
-/* ---------- 검색 ---------- */
-$("search").addEventListener("input",()=>{
-  const q=$("search").value.trim().toLowerCase(),box=$("searchResults");
-  if(!q||!data){box.classList.add("hidden");return}
-  const hit=[];
-  arr("events").forEach(e=>{if(e.title.toLowerCase().includes(q))
-    hit.push(["일정",e.title,fmtDate(new Date(e.startTimeMillis))])});
-  arr("todos").forEach(t=>{if(t.title.toLowerCase().includes(q))hit.push(["할 일",t.title,t.startDate])});
-  arr("exercise_entries").forEach(e=>{if(e.name.toLowerCase().includes(q))hit.push(["운동",e.name,e.date])});
-  arr("diary").forEach(d=>{if((d.content||"").toLowerCase().includes(q))
-    hit.push(["일기",d.content.slice(0,60),d.date])});
-  box.innerHTML="<h3>검색 결과 "+hit.length+"건</h3><ul>"+
-    (hit.slice(0,30).map(h=>`<li><span class="pill navy">${h[0]}</span><span>${esc(h[1])}</span><span class="muted">${esc(h[2])}</span></li>`).join("")
-    ||'<li class="muted">결과가 없습니다</li>')+"</ul>";
-  box.classList.remove("hidden");
-});
-
 
 /* ---------- 통계 ---------- */
 let statDays=0;
@@ -579,11 +1301,234 @@ document.querySelectorAll("#statPeriod button").forEach(b=>b.onclick=()=>{
   renderStats();
 });
 
+
+
+/* ---------- AI (Gemini, 키는 브라우저에만) ---------- */
+const LS_GEM="mc_gemini_key",LS_MODEL="mc_gemini_model";
+$("geminiKey").value=localStorage.getItem(LS_GEM)||"";
+$("geminiModel").value=localStorage.getItem(LS_MODEL)||"gemini-2.5-flash";
+$("geminiKey").onchange=()=>localStorage.setItem(LS_GEM,$("geminiKey").value.trim());
+$("geminiModel").onchange=()=>localStorage.setItem(LS_MODEL,$("geminiModel").value.trim());
+function aiBubble(text,who){
+  const div=document.createElement("div");div.className="bubble "+who;div.textContent=text;
+  $("aiChat").appendChild(div);$("aiChat").scrollTop=$("aiChat").scrollHeight;return div;
+}
+async function gemini(parts,jsonMode){
+  const key=$("geminiKey").value.trim()||localStorage.getItem(LS_GEM);
+  if(!key)throw new Error("Gemini API 키를 먼저 입력하세요 (AI 탭 상단).");
+  localStorage.setItem(LS_GEM,key);
+  const model=($("geminiModel").value.trim()||"gemini-2.5-flash");
+  localStorage.setItem(LS_MODEL,model);
+  const body={contents:[{parts}],generationConfig:{maxOutputTokens:2048,
+    ...(jsonMode?{responseMimeType:"application/json"}:{})}};
+  const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+
+    encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(key),
+    {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error("Gemini 오류 "+r.status+": "+((j.error&&j.error.message)||"요청 실패"));
+  const cand=(j.candidates||[])[0];
+  const text=((cand&&cand.content&&cand.content.parts)||[])
+    .filter(p=>p.text&&!p.thought).map(p=>p.text).join("");
+  if(!text)throw new Error("AI 응답이 비어 있습니다. 모델 이름을 확인하세요.");
+  return text;
+}
+function parseJsonLoose(text){
+  const m=text.match(/\{[\s\S]*\}/);if(!m)throw new Error("JSON 응답을 찾지 못했습니다.");
+  return JSON.parse(m[0]);
+}
+async function aiNutritionEstimate(){
+  const desc=prompt("먹은 음식을 적어주세요 (예: 쌀밥 210g, 닭가슴살 150g)");
+  if(!desc)return;
+  showTab("ai");aiBubble("영양 추정: "+desc,"me");
+  const wait=aiBubble("추정 중…","ai");
+  try{
+    const text=await gemini([{text:"다음 음식의 영양을 추정해 JSON만 답하세요. "+
+      '{"name":"음식 이름","kcal":숫자,"protein":숫자,"carbs":숫자,"fat":숫자} 단위는 kcal/g.\n음식: '+desc}],true);
+    const o=parseJsonLoose(text);
+    wait.textContent=`추정: ${o.name||desc} · ${Math.round(o.kcal||0)}kcal · 단백질 ${o.protein||0}g · 탄수 ${o.carbs||0}g · 지방 ${o.fat||0}g`;
+    if(confirm("이 추정치를 오늘 식사 기록에 추가할까요?")){
+      addMeal(todayStr(),defaultSlot(),o.name||desc,+o.kcal||0,+o.protein||0,+o.carbs||0,+o.fat||0);
+      save();renderNutrition();renderDash();aiBubble("기록에 추가했습니다.","ai");}
+  }catch(e){wait.textContent="실패: "+e.message}
+}
+$("aiNutBtn").onclick=aiNutritionEstimate;
+$("aiNutBtn2").onclick=aiNutritionEstimate;
+async function aiPhotoEvaluate(photos,isCompare,after){
+  showTab("ai");
+  aiBubble((isCompare?"사진 비교 평가":"사진 평가")+" 요청 ("+photos.length+"장)","me");
+  const wait=aiBubble("평가 중…","ai");
+  try{
+    const parts=[{text:(isCompare?
+      "두 장의 운동/식단 사진을 시간순으로 비교해 변화를 평가하세요. 강점과 개선점을 나눠 한국어로 답하세요. 신체·자세 코멘트는 일반적인 피트니스 피드백 수준으로 하고 의료적 판단은 하지 마세요.\n":
+      "이 운동/식단 사진을 평가하세요. 강점과 개선점을 나눠 한국어로 답하세요. 신체·자세 코멘트는 일반적인 피트니스 피드백 수준으로 하고 의료적 판단은 하지 마세요.\n")+
+      photos.map(p=>p.date+" "+(CAT_LABEL[p.category]||p.category)+(p.memo?" 메모:"+p.memo:"")).join("\n")}];
+    photos.forEach(p=>{if(p.imageBase64)parts.push({inlineData:{mimeType:"image/jpeg",data:p.imageBase64}})});
+    if(parts.length<2)throw new Error("사진 이미지 데이터가 없습니다.");
+    const text=await gemini(parts,false);
+    wait.textContent=text;
+    const now=Date.now();
+    photos.forEach(p=>{p.aiEvaluation=text;p.aiEvaluatedAt=now});
+    save();renderPhotos();if(after)after();
+    aiBubble("평가를 사진 메모에 저장했습니다.","ai");
+  }catch(e){wait.textContent="실패: "+e.message}
+}
+$("aiWeeklyBtn").onclick=async()=>{
+  showTab("ai");aiBubble("주간 회고 생성","me");
+  const wait=aiBubble("작성 중…","ai");
+  try{
+    const t=todayStr(),from=fmtDate(new Date(Date.now()-6*86400000));
+    const exs=arr("exercise_entries").filter(e=>e.date>=from&&e.date<=t);
+    const vol=exs.reduce((s,e)=>s+volumeOf(e),0);
+    const nuts=arr("nutrition").filter(n=>n.date>=from&&n.date<=t);
+    const pAvg=nuts.length?nustAvg(nuts):0;
+    const diaries=arr("diary").filter(d=>d.date>=from&&d.date<=t&&d.content)
+      .map(d=>d.date+": "+d.content.slice(0,200)).join("\n");
+    const text=await gemini([{text:"다음 한 주 기록으로 한국어 주간 회고를 써주세요. "+
+      "운동, 영양, 생활 패턴, 다음 주 제안 순서로 간결하게.\n"+
+      `기간 ${from}~${t}, 운동 ${exs.length}종목 볼륨 ${Math.round(vol)}kg, `+
+      `단백질 일평균 ${Math.round(pAvg)}g, 영양 기록 ${nuts.length}일\n일기:\n${diaries||"(없음)"}`}],false);
+    wait.textContent=text;
+    if(confirm("이 회고를 오늘 일기에 덧붙일까요?")){
+      let e=arr("diary").find(x=>x.date===t);
+      if(!e){e={date:t,content:"",updatedAt:0,mood:null};data.diary.push(e);}
+      e.content=(e.content?e.content+"\n\n":"")+"[주간 회고]\n"+text;e.updatedAt=Date.now();
+      save();renderDiary();aiBubble("오늘 일기에 저장했습니다.","ai");}
+  }catch(e){wait.textContent="실패: "+e.message}
+};
+function nustAvg(nuts){return nuts.reduce((s,n)=>s+(n.proteinG||0),0)/nuts.length}
+$("aiSend").onclick=aiChatSend;
+$("aiInput").addEventListener("keydown",e=>{if(e.key==="Enter")aiChatSend()});
+async function aiChatSend(){
+  const q=$("aiInput").value.trim();if(!q)return;
+  $("aiInput").value="";aiBubble(q,"me");
+  const wait=aiBubble("생각 중…","ai");
+  try{
+    const t=todayStr();
+    const nut=arr("nutrition").find(n=>n.date===t)||{};
+    const ctx=`오늘 ${t}. 오늘 단백질 ${Math.round(nut.proteinG||0)}g, 칼로리 ${Math.round(nut.caloriesKcal||0)}kcal. `+
+      `오늘 운동 ${arr("exercise_entries").filter(e=>e.date===t).length}종목.`;
+    const text=await gemini([{text:
+      "당신은 개인 캘린더/운동 앱 비서입니다. 사용자 요청이 기록 추가면 JSON만 답하세요:\n"+
+      '{"action":"add_todo","title":"...","date":"YYYY-MM-DD"}\n'+
+      '{"action":"add_nutrition","name":"...","kcal":0,"protein":0,"carbs":0,"fat":0}\n'+
+      '{"action":"add_exercise","name":"...","setsText":"60x10,60x8","primary":"가슴","secondary":"삼두","jointType":"다관절","bothHands":false}\n'+
+      "그 외 질문은 한국어로 짧게 답하세요. 오타와 별칭(프로틴=단백질, 스케줄=일정, 웨이트=운동)은 너그럽게 해석하세요.\n"+
+      ctx+"\n요청: "+q}],false);
+    let action=null;
+    try{const o=parseJsonLoose(text);if(o&&o.action)action=o}catch(_){}
+    if(!action){wait.textContent=text;return}
+    wait.textContent="실행할 동작: "+JSON.stringify(action);
+    if(!confirm("이 동작을 실행할까요?\n"+JSON.stringify(action,null,2))){
+      aiBubble("취소했습니다.","ai");return}
+    if(action.action==="add_todo"){
+      const d=action.date||t;
+      arr("todos").push({title:action.title||"할 일",startDate:d,endDate:d,isCompleted:false,
+        colorArgb:-14540253,emoji:null,tags:"",tagsCustomized:true,recurrence:null});
+    }else if(action.action==="add_nutrition"){
+      addMeal(t,defaultSlot(),action.name||"AI 입력",+action.kcal||0,+action.protein||0,+action.carbs||0,+action.fat||0);
+    }else if(action.action==="add_exercise"){
+      const now=Date.now();
+      arr("exercise_entries").push({date:t,name:action.name||"운동",
+        muscleTags:action.secondary?(action.primary||"")+"|"+action.secondary:(action.primary||""),
+        setsText:action.setsText||"0x10",createdAt:now,updatedAt:now,groupId:null,groupType:null,
+        weightMultiplier:action.bothHands?2:1,jointType:action.jointType||"다관절"});
+    }else{aiBubble("알 수 없는 동작입니다.","ai");return}
+    save();renderAll();aiBubble("완료했습니다.","ai");
+  }catch(e){wait.textContent="실패: "+e.message}
+}
+
+/* ---------- 설정 ---------- */
+function renderSettings(){
+  if(!data)return;
+  const s=settings();
+  const f=(id,label,val,type="number",step="any")=>
+    `<div><label>${label}</label><input id="${id}" type="${type}" step="${step}" value="${esc(val??"")}"></div>`;
+  $("profileForm").innerHTML=`
+    <div class="frow">${f("pfSex","성별 (남/여)",s.profileSex||"","text")}${f("pfAge","나이",s.profileAgeYears||"")}</div>
+    <div class="frow">${f("pfHeight","키 cm",s.profileHeightCm||"")}${f("pfWeight","체중 kg",s.weightKg||"")}</div>
+    <div class="frow">
+      <div><label>활동량</label><select id="pfActivity">
+        ${[["sedentary","앉아서 생활"],["light","가벼운 활동"],["moderate","보통"],["active","활발"],["veryActive","매우 활발"]]
+          .map(([v,l])=>`<option value="${v}" ${s.profileActivityLevel===v?"selected":""}>${l}</option>`).join("")}
+      </select></div>
+      ${f("pfGoalWeight","목표 체중 kg",s.goalWeightKg||"")}
+    </div>
+    <div class="frow">${f("pfKcal","칼로리 목표 kcal",s.calorieTargetKcal||"")}${f("pfProtein","단백질 목표 g",s.proteinTargetG||"")}</div>
+    <div class="frow">${f("pfCarbs","탄수화물 목표 g",s.carbsTargetG||"")}${f("pfFat","지방 목표 g",s.fatTargetG||"")}</div>
+    <div class="frow">${f("pfCreatine","크레아틴 목표 g",s.creatineTargetG||"")}${f("pfWeeklyGoal","주간 운동 목표 (일)",s.weeklyWorkoutGoal||4)}</div>
+    <label><input type="checkbox" id="pfNutOn" style="width:auto" ${s.nutritionEnabled!==false?"checked":""}> 영양 추적</label>
+    <label><input type="checkbox" id="pfCreOn" style="width:auto" ${s.creatineEnabled!==false?"checked":""}> 크레아틴 추적</label>
+    <label><input type="checkbox" id="pfSupOn" style="width:auto" ${s.supplementsEnabled!==false?"checked":""}> 영양제 추적</label>`;
+  $("syncStatus").innerHTML=`
+    <p>파일 ID: <span class="muted">${esc(fileId||"없음")}</span></p>
+    <p>마지막 내보내기: <span class="muted">${data.exportedAt?new Date(data.exportedAt).toLocaleString("ko-KR"):"-"}</span></p>
+    <p>상태: <b>${navigator.onLine?"온라인":"오프라인"}</b> · <span class="muted">${esc($("status").textContent||"")}</span></p>
+    <p class="muted">일정 ${arr("events").length} · To-Do ${arr("todos").length} · 운동 ${arr("exercise_entries").length}종목 · 사진 ${arr("photos").length}장</p>`;
+}
+$("profileSave").onclick=()=>{
+  const s=settings();
+  const set=(k,id,isNum)=>{const v=$(id).value.trim();
+    s[k]=v===""?null:(isNum?parseFloat(v):v)};
+  set("profileSex","pfSex");set("profileAgeYears","pfAge",1);set("profileHeightCm","pfHeight",1);
+  set("weightKg","pfWeight",1);s.profileActivityLevel=$("pfActivity").value;
+  set("goalWeightKg","pfGoalWeight",1);set("calorieTargetKcal","pfKcal",1);
+  set("proteinTargetG","pfProtein",1);set("carbsTargetG","pfCarbs",1);set("fatTargetG","pfFat",1);
+  set("creatineTargetG","pfCreatine",1);set("weeklyWorkoutGoal","pfWeeklyGoal",1);
+  s.nutritionEnabled=$("pfNutOn").checked;s.creatineEnabled=$("pfCreOn").checked;
+  s.supplementsEnabled=$("pfSupOn").checked;
+  save();renderAll();alert("설정을 저장했습니다.");
+};
+$("syncReload").onclick=loadFile;
+$("syncSaveNow").onclick=()=>save();
+$("changeFile").onclick=()=>{$("setup").classList.remove("hidden");
+  $("pickBtn").classList.remove("hidden");};
+function download(name,content,type){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([content],{type}));
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+const csvEsc=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+$("csvWeight").onclick=()=>download("weight.csv","﻿date,weightKg\n"+
+  arr("weights").map(w=>[w.date,w.weightKg].map(csvEsc).join(",")).join("\n"),"text/csv");
+$("csvWorkout").onclick=()=>download("workout.csv","﻿date,name,setsText,muscleTags,jointType,weightMultiplier,volumeKg\n"+
+  arr("exercise_entries").map(e=>[e.date,e.name,e.setsText,e.muscleTags,e.jointType,e.weightMultiplier,Math.round(volumeOf(e))].map(csvEsc).join(",")).join("\n"),"text/csv");
+$("csvNutrition").onclick=()=>download("nutrition.csv","﻿date,caloriesKcal,proteinG,carbsG,fatG,creatineG\n"+
+  arr("nutrition").map(n=>[n.date,n.caloriesKcal,n.proteinG,n.carbsG,n.fatG,n.creatineG].map(csvEsc).join(",")).join("\n"),"text/csv");
+$("backupDownload").onclick=()=>download("my-calendar-backup-"+todayStr()+".json",
+  JSON.stringify(data,null,2),"application/json");
+$("backupImport").onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  if(!confirm("현재 데이터를 이 파일 내용으로 교체하고 동기화 파일에 저장할까요?"))return;
+  try{const parsed=JSON.parse(await file.text());
+    if(!parsed||typeof parsed!=="object")throw new Error("형식이 올바르지 않습니다");
+    data=parsed;ensureArrays();save();renderAll();alert("가져왔습니다.");
+  }catch(err){alert("가져오기 실패: "+err.message)}
+  e.target.value="";
+};
+
+/* ---------- 검색 ---------- */
+$("search").addEventListener("input",()=>{
+  const q=$("search").value.trim().toLowerCase(),box=$("searchResults");
+  if(!q||!data){box.classList.add("hidden");return}
+  const hit=[];
+  arr("events").forEach(e=>{if(e.title.toLowerCase().includes(q))
+    hit.push(["일정",e.title,fmtDate(new Date(e.startTimeMillis))])});
+  arr("todos").forEach(t=>{if(t.title.toLowerCase().includes(q))hit.push(["할 일",t.title,t.startDate])});
+  arr("exercise_entries").forEach(e=>{if(e.name.toLowerCase().includes(q))hit.push(["운동",e.name,e.date])});
+  arr("diary").forEach(d=>{if((d.content||"").toLowerCase().includes(q))
+    hit.push(["일기",d.content.slice(0,60),d.date])});
+  arr("ddays").forEach(d=>{if(d.title.toLowerCase().includes(q))hit.push(["D-day",d.title,d.date])});
+  box.innerHTML="<h3>검색 결과 "+hit.length+"건</h3><ul>"+
+    (hit.slice(0,30).map(h=>`<li><span class="pill navy">${h[0]}</span><span>${esc(h[1])}</span><span class="muted">${esc(h[2])}</span></li>`).join("")
+    ||'<li class="muted">결과가 없습니다</li>')+"</ul>";
+  box.classList.remove("hidden");
+});
+
 /* ---------- 탭 + 단축키 ---------- */
-const TITLES={home:"대시보드",workout:"운동 · 영양",diary:"일기",stats:"통계"};
+const TITLES={home:"대시보드",workout:"운동 · 영양",photos:"사진",diary:"일기",stats:"통계",ai:"AI",settings:"설정"};
 function showTab(tab){
   document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x.dataset.tab===tab));
-  ["home","workout","diary","stats"].forEach(t=>$("view-"+t).classList.toggle("hidden",t!==tab));
+  Object.keys(TITLES).forEach(t=>$("view-"+t).classList.toggle("hidden",t!==tab));
   $("pageTitle").textContent=TITLES[tab];
 }
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
@@ -594,11 +1539,10 @@ document.addEventListener("keydown",e=>{
   if(e.key==="/"){e.preventDefault();$("search").focus()}
   else if(e.key==="t"){showTab("home");goToday()}
   else if(e.key==="n"){showTab("home");$("newTodo").focus()}
-  else if(e.key==="1")showTab("home");
-  else if(e.key==="2")showTab("workout");
-  else if(e.key==="3")showTab("diary");
-  else if(e.key==="4")showTab("stats");
+  else if(e.key>="1"&&e.key<="7")showTab(Object.keys(TITLES)[+e.key-1]);
 });
+netState();
+
 </script>
 </body>
 </html>
