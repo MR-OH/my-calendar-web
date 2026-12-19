@@ -69,6 +69,21 @@ textarea{min-height:480px;resize:vertical;line-height:1.75;font-size:15px}
 #setup .card{width:520px;max-width:92vw;padding:28px}
 #setup h2{margin:0 0 8px;color:var(--navy)}
 .shortcuts{color:#7e97b5;font-size:11px;line-height:1.9;padding:0 6px}
+
+/* 통계 */
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.statgrid .wide{grid-column:1/-1}
+.seg{display:inline-flex;background:#e3ecf7;border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--navy2);border-radius:999px;padding:6px 16px;cursor:pointer;font-size:13px;font-weight:600}
+.seg button.on{background:var(--coral);color:#fff}
+.mbar{display:grid;grid-template-columns:76px 1fr 150px;gap:10px;align-items:center;padding:5px 4px;border-bottom:1px solid #f0f3f7}
+.mbar:last-child{border-bottom:0}
+.mbar .track{background:#eef2f7;border-radius:999px;height:14px;position:relative;overflow:hidden}
+.mbar .fill{position:absolute;left:0;top:0;bottom:0;background:var(--coral);border-radius:999px}
+.mbar .fill.prev{background:#b9cadd}
+.delta{font-weight:700}.delta.up{color:#c93a26}.delta.down{color:#2e7d5b}.delta.flat{color:var(--muted)}
+.legend{font-size:11px;color:var(--muted);margin-top:8px}
+@media(max-width:1180px){.statgrid{grid-template-columns:1fr}}
 @media(max-width:1180px){.dash{grid-template-columns:1fr}.sidecol{display:grid;grid-template-columns:1fr 1fr}}
 @media(max-width:860px){#app{grid-template-columns:64px 1fr}aside nav button span.lbl,aside h1,aside .date,.shortcuts{display:none}
  .workgrid,.sidecol{grid-template-columns:1fr}#search{width:160px}main{padding:16px}}
@@ -83,9 +98,10 @@ textarea{min-height:480px;resize:vertical;line-height:1.75;font-size:15px}
       <button data-tab="home" class="on"><span class="lbl">대시보드</span><kbd>1</kbd></button>
       <button data-tab="workout"><span class="lbl">운동 · 영양</span><kbd>2</kbd></button>
       <button data-tab="diary"><span class="lbl">일기</span><kbd>3</kbd></button>
+      <button data-tab="stats"><span class="lbl">통계</span><kbd>4</kbd></button>
     </nav>
     <div class="sp"></div>
-    <p class="shortcuts">t 오늘 · n 새 할 일<br>/ 검색 · 1~3 탭 이동</p>
+    <p class="shortcuts">t 오늘 · n 새 할 일<br>/ 검색 · 1~4 탭 이동</p>
     <span id="status"></span>
     <div class="foot"><button id="reloadBtn" class="btn ghost hidden">새로고침</button></div>
   </aside>
@@ -149,6 +165,26 @@ textarea{min-height:480px;resize:vertical;line-height:1.75;font-size:15px}
         <label>일기</label><textarea id="diaryText" placeholder="오늘 하루를 기록하세요"></textarea>
         <div class="row" style="margin-top:12px"><span class="muted">저장하면 앱과 동기화됩니다. 삭제는 앱에서 하세요.</span><button id="diarySave" class="btn">저장</button></div>
       </div></div>
+    </section>
+
+    <section id="view-stats" class="hidden">
+      <div class="row" style="margin-bottom:18px">
+        <div class="seg" id="statPeriod">
+          <button data-days="30">1개월</button><button data-days="90">3개월</button>
+          <button data-days="180">6개월</button><button data-days="365">1년</button>
+          <button data-days="0" class="on">전체</button>
+        </div>
+        <span class="muted" id="statRange"></span>
+      </div>
+      <div class="statgrid">
+        <div class="card wide"><h3>누적 기록</h3><div class="kpi" id="statTotals"></div></div>
+        <div class="card"><h3>부위별 볼륨 · 이번 주 vs 지난주</h3><div id="statMuscles"></div>
+          <p class="legend">진한 막대 이번 주 · 연한 막대 지난주 · 주동근 1.0, 보조근 다관절 0.3 / 단관절 0.15 가중 배분</p></div>
+        <div class="card"><h3>월별 볼륨</h3><div id="statMonthly"></div></div>
+        <div class="card"><h3>체중 추이 (7일 이동평균)</h3><div id="statWeight"></div></div>
+        <div class="card"><h3>영양 일평균</h3><div id="statNutrition"></div></div>
+        <div class="card wide"><h3>종목별 PR</h3><div id="statPrs"></div></div>
+      </div>
     </section>
   </main>
 </div>
@@ -261,7 +297,7 @@ const timeStr=ms=>{const d=new Date(ms);return pad(d.getHours())+":"+pad(d.getMi
 /* ---------- 렌더 ---------- */
 let selDate=todayStr();
 $("sideDate").textContent=new Date().toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"long"});
-function renderAll(){renderDash();renderWorkout();renderDiary()}
+function renderAll(){renderDash();renderWorkout();renderDiary();renderStats()}
 function renderDash(){
   const y=calCursor.getFullYear(),m=calCursor.getMonth();
   $("monthTitle").textContent=y+"년 "+(m+1)+"월";
@@ -394,11 +430,160 @@ $("search").addEventListener("input",()=>{
   box.classList.remove("hidden");
 });
 
+
+/* ---------- 통계 ---------- */
+let statDays=0;
+const MUSCLES=["가슴","등","승모","전면 어깨","측면 어깨","후면 어깨","이두","삼두","전완","복근","둔근","대퇴사두","햄스트링","종아리"];
+function muscleVolumes(entries){
+  const out={};MUSCLES.forEach(m=>out[m]=0);
+  for(const e of entries){
+    const v=volumeOf(e);if(!v)continue;
+    const parts=String(e.muscleTags||"").split("|");
+    const pri=(parts[0]||"").split(",").map(x=>x.trim()).filter(x=>MUSCLES.includes(x));
+    const sec=(parts[1]||"").split(",").map(x=>x.trim()).filter(x=>MUSCLES.includes(x)&&!pri.includes(x));
+    if(!pri.length&&!sec.length)continue;
+    const wSec=e.jointType==="단관절"?0.15:0.3;
+    const denom=pri.length*1.0+sec.length*wSec;if(!denom)continue;
+    pri.forEach(m=>out[m]+=v*1.0/denom);
+    sec.forEach(m=>out[m]+=v*wSec/denom);
+  }
+  return out;
+}
+const inRange=(d,from,to)=>d>=from&&d<=to;
+function svgBars(items,unit){
+  if(!items.length)return '<p class="muted">기록이 없습니다</p>';
+  const max=Math.max(...items.map(i=>i.v),1),W=560,H=190,base=H-28,bw=Math.min(46,(W-20)/items.length-6);
+  const step=(W-20)/items.length;
+  let g="";
+  items.forEach((it,i)=>{
+    const h=Math.max(2,(base-18)*it.v/max),x=10+i*step+(step-bw)/2,y=base-h;
+    g+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="4" fill="#ff6b57"><title>${esc(it.label)} ${Math.round(it.v).toLocaleString()}${unit}</title></rect>`;
+    g+=`<text x="${x+bw/2}" y="${y-4}" text-anchor="middle" font-size="10" fill="#6b7a8d">${it.v>=1000?(it.v/1000).toFixed(1)+"t":Math.round(it.v)}</text>`;
+    g+=`<text x="${x+bw/2}" y="${base+15}" text-anchor="middle" font-size="10" fill="#6b7a8d">${esc(it.label)}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${g}<line x1="6" y1="${base}" x2="${W-6}" y2="${base}" stroke="#e2e8f0"/></svg>`;
+}
+function renderStats(){
+  if(!data)return;
+  const entries=arr("exercise_entries").slice().sort((a,b)=>a.date<b.date?-1:1);
+  const t=todayStr();
+  const allDates=[...entries,...arr("weights"),...arr("nutrition"),...arr("cardio")]
+    .map(x=>x.date).filter(Boolean).sort();
+  const from=statDays?fmtDate(new Date(Date.now()-(statDays-1)*86400000))
+    :(allDates.length?allDates[0]:t);
+  $("statRange").textContent=from+" ~ "+t;
+  const period=entries.filter(e=>inRange(e.date,from,t));
+
+  /* 누적 */
+  const cumVol=period.reduce((s,e)=>s+volumeOf(e),0);
+  const cumDays=new Set(period.filter(e=>volumeOf(e)>0).map(e=>e.date)).size;
+  const cardio=arr("cardio").filter(c=>inRange(c.date,from,t));
+  const cumCardioMin=cardio.reduce((s,c)=>s+(c.minutes||0),0);
+  const cumCardioKm=cardio.reduce((s,c)=>s+(c.distanceKm||0),0);
+  $("statTotals").innerHTML=`
+    <div><div class="big">${Math.round(cumVol).toLocaleString()}<span class="unit"> kg</span></div><div class="unit">누적 볼륨 · ${period.length}종목</div></div>
+    <div><div class="big">${cumDays}<span class="unit"> 일</span></div><div class="unit">운동한 날</div></div>
+    <div><div class="big">${cumCardioMin.toLocaleString()}<span class="unit"> 분</span></div><div class="unit">유산소 · ${cumCardioKm.toFixed(1)} km</div></div>`;
+
+  /* 부위별 이번 주 vs 지난주 (월요일 시작) */
+  const now=new Date();const dow=(now.getDay()+6)%7;
+  const mon=new Date(now);mon.setDate(now.getDate()-dow);
+  const thisFrom=fmtDate(mon);
+  const lastFrom=fmtDate(new Date(mon.getTime()-7*86400000));
+  const lastTo=fmtDate(new Date(mon.getTime()-86400000));
+  const cur=muscleVolumes(entries.filter(e=>inRange(e.date,thisFrom,t)));
+  const prev=muscleVolumes(entries.filter(e=>inRange(e.date,lastFrom,lastTo)));
+  const maxM=Math.max(...MUSCLES.map(m=>Math.max(cur[m],prev[m])),1);
+  const rows=MUSCLES.filter(m=>cur[m]>0||prev[m]>0)
+    .sort((a,b)=>cur[b]-cur[a]).map(m=>{
+      const d=prev[m]>0?Math.round((cur[m]-prev[m])/prev[m]*100):null;
+      const dTxt=d===null?'<span class="delta up">신규</span>'
+        :`<span class="delta ${d>0?"up":d<0?"down":"flat"}">${d>0?"+":""}${d}%</span>`;
+      return `<div class="mbar"><span><b>${m}</b></span>
+        <span class="track"><span class="fill prev" style="width:${prev[m]/maxM*100}%"></span>
+        <span class="fill" style="width:${cur[m]/maxM*100}%;opacity:.85"></span></span>
+        <span class="muted">${Math.round(cur[m]).toLocaleString()}kg · ${dTxt}</span></div>`;
+    }).join("");
+  $("statMuscles").innerHTML=rows||'<p class="muted">최근 2주 운동 기록이 없습니다</p>';
+
+  /* 월별 볼륨 */
+  const byMonth={};
+  period.forEach(e=>{const k=e.date.slice(0,7);byMonth[k]=(byMonth[k]||0)+volumeOf(e)});
+  const months=Object.keys(byMonth).sort().slice(-24)
+    .map(k=>({label:k.slice(2).replace("-","."),v:byMonth[k]}));
+  $("statMonthly").innerHTML=svgBars(months,"kg");
+
+  /* 체중 + 7일 이동평균 */
+  const ws=arr("weights").filter(w=>inRange(w.date,from,t)&&w.weightKg>0)
+    .sort((a,b)=>a.date<b.date?-1:1);
+  if(ws.length<2){$("statWeight").innerHTML='<p class="muted">체중 기록이 부족합니다</p>';}
+  else{
+    const W=560,H=200,padL=38,padR=10,padT=14,padB=26;
+    const t0=new Date(ws[0].date).getTime(),t1=Math.max(new Date(ws[ws.length-1].date).getTime(),t0+86400000);
+    const vals=ws.map(w=>w.weightKg);
+    let lo=Math.min(...vals),hi=Math.max(...vals);const mg=Math.max(0.5,(hi-lo)*0.15);lo-=mg;hi+=mg;
+    const X=d=>padL+(new Date(d).getTime()-t0)/(t1-t0)*(W-padL-padR);
+    const Y=v=>padT+(hi-v)/(hi-lo)*(H-padT-padB);
+    const ma=ws.map((w,i)=>{
+      const win=ws.filter(x=>{const dd=(new Date(w.date)-new Date(x.date))/86400000;return dd>=0&&dd<7});
+      return {date:w.date,v:win.reduce((s,x)=>s+x.weightKg,0)/win.length};});
+    const line=pts=>pts.map((p,i)=>(i?"L":"M")+X(p.date).toFixed(1)+" "+Y(p.v).toFixed(1)).join(" ");
+    $("statWeight").innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">
+      <text x="2" y="${Y(hi-mg)+4}" font-size="10" fill="#6b7a8d">${(hi-mg).toFixed(1)}</text>
+      <text x="2" y="${Y(lo+mg)+4}" font-size="10" fill="#6b7a8d">${(lo+mg).toFixed(1)}</text>
+      <path d="${line(ws.map(w=>({date:w.date,v:w.weightKg})))}" fill="none" stroke="#b9cadd" stroke-width="1.5"/>
+      <path d="${line(ma)}" fill="none" stroke="#ff6b57" stroke-width="2.5"/>
+      ${ws.map(w=>`<circle cx="${X(w.date)}" cy="${Y(w.weightKg)}" r="2.5" fill="#1b3a5f"><title>${w.date} ${w.weightKg}kg</title></circle>`).join("")}
+      <text x="${padL}" y="${H-6}" font-size="10" fill="#6b7a8d">${ws[0].date}</text>
+      <text x="${W-padR}" y="${H-6}" text-anchor="end" font-size="10" fill="#6b7a8d">${ws[ws.length-1].date}</text>
+    </svg><p class="legend">코랄선 7일 이동평균 · 최근 ${ws[ws.length-1].weightKg}kg (${ws[ws.length-1].date})</p>`;
+  }
+
+  /* 영양 일평균 (기록 있는 날 기준) */
+  const nuts=arr("nutrition").filter(n=>inRange(n.date,from,t)
+    &&((n.caloriesKcal||0)>0||(n.proteinG||0)>0));
+  if(!nuts.length){$("statNutrition").innerHTML='<p class="muted">영양 기록이 없습니다</p>';}
+  else{
+    const avg=k=>nuts.reduce((s,n)=>s+(n[k]||0),0)/nuts.length;
+    $("statNutrition").innerHTML=`<div class="kpi">
+      <div><div class="big">${Math.round(avg("caloriesKcal")).toLocaleString()}</div><div class="unit">kcal / 일</div></div>
+      <div><div class="big">${Math.round(avg("proteinG"))}<span class="unit"> g</span></div><div class="unit">단백질</div></div>
+      <div><div class="big">${Math.round(avg("carbsG"))}<span class="unit"> g</span></div><div class="unit">탄수화물</div></div>
+      <div><div class="big">${Math.round(avg("fatG"))}<span class="unit"> g</span></div><div class="unit">지방</div></div>
+    </div><p class="legend">기록 있는 ${nuts.length}일 평균</p>`;
+  }
+
+  /* 종목별 PR (기간 내) */
+  const pr={};
+  for(const e of period){
+    let maxW=0;
+    for(const s of String(e.setsText||"").split(",")){
+      const t2=s.trim();if(!t2||t2.startsWith("w"))continue;
+      const m=t2.match(/^([\d.]+)x(\d+)$/);if(m)maxW=Math.max(maxW,parseFloat(m[1]));
+    }
+    const v=volumeOf(e);
+    if(!pr[e.name])pr[e.name]={w:0,wDate:"",v:0,vDate:"",n:0};
+    const r=pr[e.name];r.n++;
+    if(maxW>r.w){r.w=maxW;r.wDate=e.date}
+    if(v>r.v){r.v=v;r.vDate=e.date}
+  }
+  const prRows=Object.entries(pr).sort((a,b)=>b[1].v-a[1].v).slice(0,15).map(([name,r])=>
+    `<li><span><b>${esc(name)}</b> <span class="muted">${r.n}회</span></span><span class="sp" style="flex:1"></span>
+     <span class="pill navy">최대 ${r.w}kg</span><span class="muted">${r.wDate}</span>
+     <span class="pill">볼륨 ${Math.round(r.v).toLocaleString()}kg</span><span class="muted">${r.vDate}</span></li>`).join("");
+  $("statPrs").innerHTML=prRows?`<ul>${prRows}</ul>`:'<p class="muted">운동 기록이 없습니다</p>';
+}
+document.querySelectorAll("#statPeriod button").forEach(b=>b.onclick=()=>{
+  statDays=+b.dataset.days;
+  document.querySelectorAll("#statPeriod button").forEach(x=>x.classList.toggle("on",x===b));
+  renderStats();
+});
+
 /* ---------- 탭 + 단축키 ---------- */
-const TITLES={home:"대시보드",workout:"운동 · 영양",diary:"일기"};
+const TITLES={home:"대시보드",workout:"운동 · 영양",diary:"일기",stats:"통계"};
 function showTab(tab){
   document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x.dataset.tab===tab));
-  ["home","workout","diary"].forEach(t=>$("view-"+t).classList.toggle("hidden",t!==tab));
+  ["home","workout","diary","stats"].forEach(t=>$("view-"+t).classList.toggle("hidden",t!==tab));
   $("pageTitle").textContent=TITLES[tab];
 }
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
@@ -412,6 +597,7 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="1")showTab("home");
   else if(e.key==="2")showTab("workout");
   else if(e.key==="3")showTab("diary");
+  else if(e.key==="4")showTab("stats");
 });
 </script>
 </body>
